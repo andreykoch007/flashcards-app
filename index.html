@@ -2,567 +2,1771 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мои Карточки</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Умные карточки • Колоды, блоки и обучение</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-card: #334155;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #475569;
-            --danger: #ef4444;
-            --success: #22c55e;
+        /* 3D-переворот карточки */
+        .perspective-1000 {
+            perspective: 1000px;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        .transform-style-3d {
+            transform-style: preserve-3d;
         }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding: 16px;
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border);
+        .rotate-y-180 {
+            transform: rotateY(180deg);
         }
-
-        h1 {
-            font-size: 1.25rem;
-            font-weight: 600;
+        /* Плавный тактильный отклик кнопок */
+        button:active {
+            transform: scale(0.97);
         }
-
-        .btn {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .btn:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .btn-secondary {
-            background-color: var(--surface-card);
-            border: 1px solid var(--border);
-        }
-
-        .btn-danger {
-            background-color: var(--danger);
-        }
-
-        .container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            max-width: 600px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .card-box {
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        .deck-list, .block-list, .flashcard-view {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .item-card {
-            background-color: var(--surface-card);
-            padding: 14px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: transform 0.1s, background 0.2s;
-        }
-
-        .item-card:active {
-            transform: scale(0.98);
-        }
-
-        .item-card:hover {
-            border-color: var(--primary);
-        }
-
-        .breadcrumb {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            cursor: pointer;
-        }
-
-        .breadcrumb span:hover {
-            color: var(--text);
-        }
-
-        /* Flashcard styles */
-        .flashcard {
-            background: var(--surface-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            min-height: 200px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 24px;
-            text-align: center;
-            cursor: pointer;
-            user-select: none;
-            position: relative;
-        }
-
-        .flashcard .side-label {
-            position: absolute;
-            top: 12px;
-            left: 16px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .flashcard .content {
-            font-size: 1.1rem;
-            line-height: 1.5;
-        }
-
-        .controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 10px;
-        }
-
-        /* Modal */
-        .modal {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-            z-index: 100;
+        /* Скрытие полос прокрутки */
+        .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 20px;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 500px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        input, textarea {
-            width: 100%;
-            padding: 10px 14px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 1rem;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .empty-state {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 30px 0;
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
 
-    <header>
-        <h1 id="app-title">Мои Колоды</h1>
-        <div style="display: flex; gap: 8px;">
-            <button class="btn btn-secondary" id="import-btn" onclick="openImportModal()" style="display:none;">📥 Импорт</button>
-            <button class="btn" id="main-action-btn" onclick="openAddModal()">+ Создать</button>
+    <!-- ==================== ШАПКА ПРИЛОЖЕНИЯ ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base font-bold leading-tight truncate">Умные карточки</h1>
+                    <p id="header-stats" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Колод: 0 • Карточек: 0</p>
+                </div>
+            </div>
+
+            <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" aria-label="Сменить тему оформления">
+                <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
         </div>
+
+        <!-- 5 вкладок навигации -->
+        <nav class="max-w-3xl mx-auto px-3 pb-2.5">
+            <div class="grid grid-cols-5 gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl">
+                <button onclick="switchTab('decks')" id="nav-decks" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+                    <span>Колоды</span>
+                </button>
+                <button onclick="switchTab('study')" id="nav-study" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>Учить</span>
+                </button>
+                <button onclick="switchTab('ai')" id="nav-ai" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>Генератор</span>
+                </button>
+                <button onclick="switchTab('editor')" id="nav-editor" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>Редактор</span>
+                </button>
+                <button onclick="switchTab('share')" id="nav-share" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    <span>Обмен</span>
+                </button>
+            </div>
+        </nav>
     </header>
 
-    <div class="container" id="app-container">
-        <!-- Dynamic Content -->
-    </div>
+    <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 flex flex-col">
 
-    <!-- Modal for creation -->
-    <div class="modal" id="create-modal">
-        <div class="modal-content">
-            <h3 id="modal-title">Создать</h3>
-            <div id="modal-fields"></div>
-            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
-                <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
-                <button class="btn" onclick="saveModal()">Сохранить</button>
+        <!-- ==================== ВКЛАДКА 1: КОЛОДЫ И БЛОКИ ==================== -->
+        <section id="tab-decks" class="flex-1 flex flex-col space-y-4">
+            
+            <!-- Пустое состояние (когда 0 колод) -->
+            <div id="decks-empty-state" class="hidden flex-1 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm my-auto">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Здесь пока пусто</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-2 leading-relaxed">
+                    Создайте свою первую колоду (например: «Животные леса», «Таблица умножения» или «Столицы мира»), разделите её на блоки и наполните карточками.
+                </p>
+                <button onclick="openDeckModal('add')" class="mt-6 px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>Создать первую колоду</span>
+                </button>
+            </div>
+
+            <!-- Контент когда колоды есть -->
+            <div id="decks-populated-state" class="space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold">Мои колоды и блоки</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Колода → Блоки → Карточки</p>
+                    </div>
+                    <button onclick="openDeckModal('add')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span>Новая колода</span>
+                    </button>
+                </div>
+
+                <!-- Список колод с их блоками -->
+                <div id="decks-list-container" class="space-y-4 pb-6"></div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 2: УЧИТЬ ==================== -->
+        <section id="tab-study" class="hidden flex-1 flex flex-col space-y-4">
+            
+            <!-- Пустой экран для обучения -->
+            <div id="study-empty-state" class="hidden flex-1 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm my-auto">
+                <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center mb-4">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <h2 class="text-lg font-bold">Пока нечего учить</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-1.5">
+                    Сначала создайте колоду (например, «Планеты Солнечной системы») и добавьте в неё карточки вручную или через Генератор.
+                </p>
+                <div class="mt-5 flex flex-wrap justify-center gap-2.5">
+                    <button onclick="openDeckModal('add')" class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-xs sm:text-sm">Создать колоду</button>
+                    <button onclick="switchTab('ai')" class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm">Открыть Генератор</button>
+                </div>
+            </div>
+
+            <!-- Активный тренажёр -->
+            <div id="study-active-state" class="flex-1 flex flex-col space-y-4">
+                <!-- Фильтры колоды, блока и сложных -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Выбор колоды -->
+                        <div class="relative">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Колода (Тема)</label>
+                            <select id="study-deck-select" onchange="onStudyDeckChange()" class="w-full appearance-none bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 rounded-xl px-3.5 py-2.5 pr-9 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"></select>
+                            <svg class="w-4 h-4 text-slate-500 absolute right-3 bottom-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+
+                        <!-- Выбор блока внутри колоды -->
+                        <div class="relative">
+                            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Блок</label>
+                            <select id="study-block-select" onchange="onStudyBlockChange()" class="w-full appearance-none bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 rounded-xl px-3.5 py-2.5 pr-9 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"></select>
+                            <svg class="w-4 h-4 text-slate-500 absolute right-3 bottom-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <button onclick="toggleStudyHardFilter()" id="btn-hard-filter" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-transparent transition-all flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            <span>Только сложные (<span id="study-hard-count">0</span>)</span>
+                        </button>
+
+                        <button onclick="shuffleStudyCards()" class="py-2 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5" title="Перемешать карточки">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Перемешать</span>
+                        </button>
+                    </div>
+
+                    <!-- Прогресс-бар -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-xs font-medium text-slate-500 dark:text-slate-400">
+                            <span id="study-progress-label">Карточка 0 из 0</span>
+                            <span id="study-progress-percent">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div id="study-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3D Флеш-карточка -->
+                <div class="flex-1 flex flex-col justify-center min-h-[290px] sm:min-h-[340px]">
+                    <div class="perspective-1000 w-full h-full min-h-[290px] sm:min-h-[340px] cursor-pointer select-none" onclick="flipCard()">
+                        <div id="card-3d-inner" class="relative w-full h-full min-h-[290px] sm:min-h-[340px] transition-transform duration-500 transform-style-3d">
+                            
+                            <!-- ЛИЦЕВАЯ СТОРОНА (ВОПРОС) -->
+                            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-lg shadow-slate-200/50 dark:shadow-none border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="card-front-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 truncate max-w-[80%]">
+                                        Блок
+                                    </span>
+                                    <button onclick="event.stopPropagation(); toggleCurrentHard();" id="card-star-btn" class="p-2 -mr-2 -mt-2 rounded-full text-slate-300 dark:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Отметить как сложную">
+                                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    </button>
+                                </div>
+
+                                <div class="my-auto py-4 text-center overflow-y-auto max-h-[200px]">
+                                    <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 block mb-2">Вопрос</span>
+                                    <h2 id="card-front-text" class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+                                        Кто живёт в дупле?
+                                    </h2>
+                                </div>
+
+                                <div class="flex items-center justify-center text-xs text-slate-400 dark:text-slate-500 gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                    <span>Нажмите на карточку, чтобы увидеть ответ</span>
+                                </div>
+                            </div>
+
+                            <!-- ОБОРОТНАЯ СТОРОНА (ОТВЕТ) -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/40 rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-indigo-200 dark:border-indigo-800/60 flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Ответ</span>
+                                    <button onclick="event.stopPropagation(); openEditCurrentStudyCard();" class="p-2 -mr-2 -mt-2 rounded-full text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors" title="Редактировать карточку">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    </button>
+                                </div>
+
+                                <div class="my-auto py-4 text-center overflow-y-auto max-h-[200px]">
+                                    <p id="card-back-text" class="text-base sm:text-xl font-medium text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
+                                        Белка
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center justify-center text-xs text-indigo-500 dark:text-indigo-400">
+                                    <span>Нажмите, чтобы вернуться к вопросу</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки управления -->
+                <div class="space-y-2.5 pt-1">
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="markRepeatCard()" class="py-3.5 px-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 text-amber-800 dark:text-amber-300 font-bold text-sm hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-all flex items-center justify-center gap-2 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Повторить</span>
+                        </button>
+
+                        <button onclick="markKnowCard()" class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span>Знаю</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button onclick="prevCard()" class="py-3 px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                            <span>Назад</span>
+                        </button>
+
+                        <button onclick="flipCard()" class="py-3 px-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 font-semibold text-sm hover:bg-indigo-100 transition-all flex items-center justify-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                            <span>Перевернуть</span>
+                        </button>
+
+                        <button onclick="nextCard()" class="py-3 px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>Вперёд</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 3: ГЕНЕРАТОР ИИ ==================== -->
+        <section id="tab-ai" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">Умный генератор карточек</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Напишите любую тему (например: «Планеты Солнечной системы» или «Английские слова про еду») — карточки сами создадутся и сохранятся в выбранный блок!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Целевая колода -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Куда сохранить (Колода)</label>
+                            <select id="ai-deck-select" onchange="onAIDeckChange()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                        </div>
+
+                        <!-- Целевой блок -->
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">В какой блок</label>
+                            <select id="ai-block-select" onchange="onAIBlockSelectChange()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                        </div>
+                    </div>
+
+                    <!-- Поля для создания новой колоды/блока прямо из генератора -->
+                    <div id="ai-new-names-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div id="ai-new-deck-wrap">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">Название новой колоды</label>
+                            <input type="text" id="ai-new-deck-name" class="w-full rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Космос и планеты">
+                        </div>
+                        <div id="ai-new-block-wrap">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1.5">Название нового блока</label>
+                            <input type="text" id="ai-new-block-name" class="w-full rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Планеты-гиганты">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">О чём сделать карточки? (Тема или текст)</label>
+                        <textarea id="ai-prompt-input" rows="3" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Планеты Солнечной системы — интересные факты простым языком..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Сколько карточек создать?</label>
+                            <select id="ai-count-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="5" selected>5 карточек</option>
+                                <option value="10">10 карточек</option>
+                                <option value="15">15 карточек</option>
+                            </select>
+                        </div>
+
+                        <button onclick="generateCardsWithAI()" id="btn-generate-ai" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+                            <svg id="ai-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <svg id="ai-btn-spinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span id="ai-btn-text">Создать карточки</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ai-status-box" class="hidden rounded-2xl p-4 text-sm"></div>
+            </div>
+
+            <!-- Быстрые детские/школьные примеры -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Примеры тем (нажмите, чтобы подставить):</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="fillAIPreset('Планеты Солнечной системы', 'Солнечная система', 'Космос и планеты')" class="text-left text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 transition-colors">
+                        🪐 Планеты Солнечной системы
+                    </button>
+                    <button onclick="fillAIPreset('Таблица умножения на 7 и 8 в игровой форме', 'Умножение на 7 и 8', 'Математика')" class="text-left text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 transition-colors">
+                        ✖️ Таблица умножения на 7 и 8
+                    </button>
+                    <button onclick="fillAIPreset('Дикие животные леса и кто где живёт', 'Жители леса', 'Окружающий мир')" class="text-left text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 transition-colors">
+                        🐿️ Дикие животные леса
+                    </button>
+                    <button onclick="fillAIPreset('Английские слова: цвета и животные с переводом', 'Цвета и звери', 'Английский язык')" class="text-left text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-300 transition-colors">
+                        🇬🇧 Английский: цвета и животные
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 4: РЕДАКТОР КАРТОЧЕК ==================== -->
+        <section id="tab-editor" class="hidden flex-1 flex flex-col space-y-4">
+            
+            <!-- Пустое состояние редактора -->
+            <div id="editor-empty-state" class="hidden flex-1 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm my-auto">
+                <h2 class="text-lg font-bold">Нет колод для редактирования</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-1.5">
+                    Сначала создайте колоду и хотя бы один блок в ней, чтобы добавлять туда свои карточки.
+                </p>
+                <button onclick="openDeckModal('add')" class="mt-5 px-5 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Создать колоду</button>
+            </div>
+
+            <!-- Рабочий экран редактора -->
+            <div id="editor-active-state" class="space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-lg font-bold">Редактор карточек</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Выберите колоду и блок для управления</p>
+                        </div>
+                        <button onclick="openCardModal('add')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            <span>Карточка</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <select id="editor-deck-select" onchange="onEditorDeckChange()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                        <select id="editor-block-select" onchange="renderEditorList()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+
+                    <div class="relative">
+                        <input type="text" id="editor-search-input" oninput="renderEditorList()" placeholder="Поиск по вопросу или ответу..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                </div>
+
+                <div id="editor-cards-list" class="space-y-2.5 pb-6"></div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 5: ОБМЕН (ЭКСПОРТ / ИМПОРТ) ==================== -->
+        <section id="tab-share" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold">Поделиться колодой с другом</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Выберите колоду (или все колоды сразу), скопируйте её текстовый код и отправьте обычным сообщением в MAX, Telegram или ВК.
+                    </p>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Что экспортировать?</label>
+                        <select id="share-deck-select" onchange="updateExportText()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Код для отправки:</span>
+                        <button onclick="copyShareCode()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            <span>Скопировать текст</span>
+                        </button>
+                    </div>
+                    <textarea id="export-json-textarea" readonly rows="4" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-xs font-mono text-slate-600 dark:text-slate-400 focus:outline-none" placeholder="Сначала создайте хотя бы одну колоду..."></textarea>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                <div>
+                    <h3 class="text-base font-bold">Загрузить колоду от друга</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Вставьте полученный текст колоды сюда — она добавится в ваш список вместе со всеми блоками и карточками.
+                    </p>
+                </div>
+
+                <textarea id="import-json-textarea" rows="4" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder='Вставьте сюда скопированный код колоды...'></textarea>
+
+                <button onclick="importShareCode()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-all shadow-sm">
+                    Загрузить колоду в приложение
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: КОЛОДА (СОЗДАНИЕ / ПЕРЕИМЕНОВАНИЕ) ==================== -->
+    <div id="modal-deck" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-deck-title" class="text-lg font-bold">Новая колода</h3>
+                <button onclick="closeModal('modal-deck')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <input type="hidden" id="deck-modal-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Название колоды (Темы)</label>
+                    <input type="text" id="deck-modal-name" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Животные леса">
+                </div>
+                <div id="deck-modal-first-block-wrap">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Первый блок внутри колоды</label>
+                    <input type="text" id="deck-modal-first-block" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Звери и птицы">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal('modal-deck')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Отмена</button>
+                <button onclick="saveDeckModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Сохранить</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal for Bulk Text Import -->
-    <div class="modal" id="import-modal">
-        <div class="modal-content">
-            <h3>Массовый импорт текста</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">Вставьте текст с блоками и карточками (в формате «Блок X» и «Карточка X. В: ... О: ...»).</p>
-            <textarea id="import-textarea" placeholder="Вставьте текст сюда..."></textarea>
-            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
-                <button class="btn btn-secondary" onclick="closeImportModal()">Отмена</button>
-                <button class="btn" onclick="processImport()">Импортировать</button>
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: БЛОК (СОЗДАНИЕ / ПЕРЕИМЕНОВАНИЕ) ==================== -->
+    <div id="modal-block" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-block-title" class="text-lg font-bold">Новый блок</h3>
+                <button onclick="closeModal('modal-block')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
+            <input type="hidden" id="block-modal-deck-id">
+            <input type="hidden" id="block-modal-id">
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Название блока</label>
+                <input type="text" id="block-modal-name" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Кто где живёт">
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal('modal-block')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Отмена</button>
+                <button onclick="saveBlockModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: КАРТОЧКА (ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ) ==================== -->
+    <div id="modal-card" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-card-title" class="text-lg font-bold">Новая карточка</h3>
+                <button onclick="closeModal('modal-card')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <input type="hidden" id="card-modal-id">
+            <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Колода</label>
+                        <select id="card-modal-deck" onchange="onCardModalDeckChange()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Блок</label>
+                        <select id="card-modal-block" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Вопрос</label>
+                    <textarea id="card-modal-question" rows="3" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Кто живёт в дупле?"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Ответ</label>
+                    <textarea id="card-modal-answer" rows="3" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Белка"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeModal('modal-card')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Отмена</button>
+                <button onclick="saveCardModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ==================== -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-center">
+            <h3 id="confirm-title" class="text-lg font-bold">Подтверждение</h3>
+            <p id="confirm-text" class="text-sm text-slate-500 dark:text-slate-400">Вы уверены?</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-sm">Отмена</button>
+                <button id="confirm-ok-btn" class="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold whitespace-nowrap">
+            <span id="toast-msg">Готово</span>
         </div>
     </div>
 
     <script>
-        // Data structure: Decks -> Blocks -> Cards (Question/Answer)
-        let data = JSON.parse(localStorage.getItem('flashcard_app_data')) || [
-            {
-                id: '1',
-                name: 'Уголовное право',
-                blocks: [
-                    {
-                        id: 'b1',
-                        name: 'Понятие и признаки рецидива',
-                        cards: [
-                            { q: 'Что такое рецидив по ч. 1 ст. 18 УК РФ?', a: 'Совершение умышленного преступления лицом, имеющим судимость за ранее совершённое умышленное преступление.' }
-                        ]
+        // Ключи постоянной памяти в браузере (localStorage)
+        const STORAGE_KEY_DATA = 'kids_smart_flashcards_hierarchy_v1';
+        const STORAGE_KEY_UI   = 'kids_smart_flashcards_ui_state_v1';
+        const STORAGE_KEY_THEME = 'kids_smart_flashcards_theme_v1';
+
+        /*
+         * Структура данных appData:
+         * {
+         *   decks: [
+         *     {
+         *       id: "deck_1",
+         *       name: "Животные леса",
+         *       blocks: [
+         *         { id: "blk_1", name: "Кто где живёт" }
+         *       ]
+         *     }
+         *   ],
+         *   cards: [
+         *     { id: "crd_1", deckId: "deck_1", blockId: "blk_1", question: "...", answer: "...", isHard: false }
+         *   ]
+         * }
+         */
+        let appData = {
+            decks: [],
+            cards: []
+        };
+
+        // Состояние интерфейса (сохраняется в localStorage, чтобы при перезаходе всё оставалось как было)
+        let uiState = {
+            activeTab: 'decks',
+            studyDeckId: '',
+            studyBlockId: 'all',
+            studyOnlyHard: false,
+            studyIndex: 0,
+            editorDeckId: '',
+            editorBlockId: 'all'
+        };
+
+        let isCardFlipped = false;
+
+        // Генератор уникальных ID
+        function uid(prefix) {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+        window.onload = function() {
+            loadTheme();
+            loadAllFromStorage();
+            validateStateIntegrity();
+            renderAll();
+            switchTab(uiState.activeTab || (appData.decks.length === 0 ? 'decks' : 'study'), false);
+        };
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+        }
+
+        function loadAllFromStorage() {
+            try {
+                const rawData = localStorage.getItem(STORAGE_KEY_DATA);
+                if (rawData) {
+                    const parsed = JSON.parse(rawData);
+                    if (parsed && Array.isArray(parsed.decks) && Array.isArray(parsed.cards)) {
+                        appData = parsed;
                     }
-                ]
+                }
+            } catch (e) {
+                appData = { decks: [], cards: [] };
             }
-        ];
 
-        let currentView = 'decks'; // 'decks', 'blocks', 'cards', 'study'
-        let activeDeckId = null;
-        let activeBlockId = null;
-        let currentCardIndex = 0;
-        let isShowingAnswer = false;
-
-        function saveData() {
-            localStorage.setItem('flashcard_app_data', JSON.stringify(data));
+            try {
+                const rawUI = localStorage.getItem(STORAGE_KEY_UI);
+                if (rawUI) {
+                    const parsedUI = JSON.parse(rawUI);
+                    uiState = { ...uiState, ...parsedUI };
+                }
+            } catch (e) {}
         }
 
-        function render() {
-            const container = document.getElementById('app-container');
-            const title = document.getElementById('app-title');
-            const mainBtn = document.getElementById('main-action-btn');
-            const importBtn = document.getElementById('import-btn');
-
-            container.innerHTML = '';
-            importBtn.style.display = (currentView === 'blocks') ? 'inline-block' : 'none';
-
-            if (currentView === 'decks') {
-                title.textContent = 'Мои Колоды';
-                mainBtn.textContent = '+ Колода';
-                
-                if (data.length === 0) {
-                    container.innerHTML = '<div class="empty-state">Нет колод. Создайте первую!</div>';
-                    return;
-                }
-
-                const list = document.createElement('div');
-                list.className = 'deck-list';
-                data.forEach(deck => {
-                    const totalCards = deck.blocks.reduce((acc, b) => acc + b.cards.length, 0);
-                    const el = document.createElement('div');
-                    el.className = 'item-card';
-                    el.innerHTML = `<span>📚 <strong>${deck.name}</strong></span> <span style="font-size: 0.85rem; color: var(--text-muted);">${totalCards} карт.</span>`;
-                    el.onclick = () => { activeDeckId = deck.id; currentView = 'blocks'; render(); };
-                    list.appendChild(el);
-                });
-                container.appendChild(list);
-
-            } else if (currentView === 'blocks') {
-                const deck = data.find(d => d.id === activeDeckId);
-                title.textContent = deck.name;
-                mainBtn.textContent = '+ Блок';
-
-                const breadcrumb = document.createElement('div');
-                breadcrumb.className = 'breadcrumb';
-                breadcrumb.innerHTML = `<span onclick="currentView='decks'; render();">← Назад к колодам</span>`;
-                container.appendChild(breadcrumb);
-
-                if (deck.blocks.length === 0) {
-                    container.innerHTML += '<div class="empty-state">В этой колоде пока нет блоков. Создайте блок или импортируйте текст!</div>';
-                    return;
-                }
-
-                const list = document.createElement('div');
-                list.className = 'block-list';
-                deck.blocks.forEach(block => {
-                    const el = document.createElement('div');
-                    el.className = 'item-card';
-                    el.innerHTML = `<span>📁 <strong>${block.name}</strong></span> <span style="font-size: 0.85rem; color: var(--text-muted);">${block.cards.length} карт.</span>`;
-                    el.onclick = () => { activeBlockId = block.id; currentView = 'cards'; render(); };
-                    list.appendChild(el);
-                });
-                container.appendChild(list);
-
-            } else if (currentView === 'cards') {
-                const deck = data.find(d => d.id === activeDeckId);
-                const block = deck.blocks.find(b => b.id === activeBlockId);
-                title.textContent = block.name;
-                mainBtn.textContent = '+ Карточка';
-
-                const breadcrumb = document.createElement('div');
-                breadcrumb.className = 'breadcrumb';
-                breadcrumb.innerHTML = `<span onclick="currentView='blocks'; render();">← Назад к блокам</span>`;
-                container.appendChild(breadcrumb);
-
-                const actions = document.createElement('div');
-                actions.style.display = 'flex';
-                actions.gap = '8px';
-                if (block.cards.length > 0) {
-                    const studyBtn = document.createElement('button');
-                    studyBtn.className = 'btn';
-                    studyBtn.style.width = '100%';
-                    studyBtn.style.backgroundColor = 'var(--success)';
-                    studyBtn.textContent = '🧠 Учить карточки';
-                    studyBtn.onclick = () => { currentView = 'study'; currentCardIndex = 0; isShowingAnswer = false; render(); };
-                    container.appendChild(studyBtn);
-                }
-
-                if (block.cards.length === 0) {
-                    container.innerHTML += '<div class="empty-state">В блоке нет карточек.</div>';
-                    return;
-                }
-
-                const list = document.createElement('div');
-                list.className = 'block-list';
-                block.cards.forEach((card, idx) => {
-                    const el = document.createElement('div');
-                    el.className = 'item-card';
-                    el.style.flexDirection = 'column';
-                    el.style.alignItems = 'flex-start';
-                    el.style.gap = '4px';
-                    el.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted);">Карточка ${idx + 1}</div><div><strong>В:</strong> ${card.q}</div><div style="color: var(--text-muted); font-size: 0.9rem;"><strong>О:</strong> ${card.a}</div>`;
-                    list.appendChild(el);
-                });
-                container.appendChild(list);
-
-            } else if (currentView === 'study') {
-                const deck = data.find(d => d.id === activeDeckId);
-                const block = deck.blocks.find(b => b.id === activeBlockId);
-                title.textContent = `Тренировка (${currentCardIndex + 1}/${block.cards.length})`;
-                mainBtn.textContent = 'Выйти';
-                mainBtn.onclick = () => { currentView = 'cards'; render(); };
-
-                const breadcrumb = document.createElement('div');
-                breadcrumb.className = 'breadcrumb';
-                breadcrumb.innerHTML = `<span onclick="currentView='cards'; render();">← К списку карточек</span>`;
-                container.appendChild(breadcrumb);
-
-                const card = block.cards[currentCardIndex];
-
-                const cardEl = document.createElement('div');
-                cardEl.className = 'flashcard';
-                cardEl.innerHTML = `
-                    <div class="side-label">${isShowingAnswer ? 'Ответ' : 'Вопрос'}</div>
-                    <div class="content">${isShowingAnswer ? card.a : card.q}</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 16px;">(Нажмите на карточку, чтобы перевернуть)</div>
-                `;
-                cardEl.onclick = () => {
-                    isShowingAnswer = !isShowingAnswer;
-                    render();
-                };
-                container.appendChild(cardEl);
-
-                const controls = document.createElement('div');
-                controls.className = 'controls';
-                controls.innerHTML = `
-                    <button class="btn btn-secondary" ${currentCardIndex === 0 ? 'disabled style="opacity:0.5"' : ''} onclick="prevCard()">Назад</button>
-                    <button class="btn" ${currentCardIndex === block.cards.length - 1 ? 'disabled style="opacity:0.5"' : ''} onclick="nextCard()">Далее</button>
-                `;
-                container.appendChild(controls);
+        function saveAllToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+                localStorage.setItem(STORAGE_KEY_UI, JSON.stringify(uiState));
+            } catch (e) {
+                showToast("Не удалось сохранить в память браузера");
             }
+            updateTopStats();
         }
 
-        function nextCard() {
-            const deck = data.find(d => d.id === activeDeckId);
-            const block = deck.blocks.find(b => b.id === activeBlockId);
-            if (currentCardIndex < block.cards.length - 1) {
-                currentCardIndex++;
-                isShowingAnswer = false;
-                render();
+        // Проверка целостности выбранных ID
+        function validateStateIntegrity() {
+            if (appData.decks.length === 0) {
+                uiState.studyDeckId = '';
+                uiState.studyBlockId = 'all';
+                uiState.editorDeckId = '';
+                uiState.editorBlockId = 'all';
+                return;
             }
-        }
 
-        function prevCard() {
-            if (currentCardIndex > 0) {
-                currentCardIndex--;
-                isShowingAnswer = false;
-                render();
-            }
-        }
-
-        // Modals logic
-        function openAddModal() {
-            const modal = document.getElementById('create-modal');
-            const title = document.getElementById('modal-title');
-            const fields = document.getElementById('modal-fields');
-            modal.classList.add('active');
-
-            if (currentView === 'decks') {
-                title.textContent = 'Создать новую колоду';
-                fields.innerHTML = `<input type="text" id="input-name" placeholder="Название колоды (например, Уголовное право)">`;
-            } else if (currentView === 'blocks') {
-                title.textContent = 'Создать новый блок';
-                fields.innerHTML = `<input type="text" id="input-name" placeholder="Название блока (например, Понятие рецидива)">`;
-            } else if (currentView === 'cards') {
-                title.textContent = 'Создать карточку';
-                fields.innerHTML = `
-                    <textarea id="input-q" placeholder="Вопрос (В: ...)"></textarea>
-                    <textarea id="input-a" placeholder="Ответ (О: ...)"></textarea>
-                `;
-            } else if (currentView === 'study') {
-                currentView = 'cards';
-                render();
-                modal.classList.remove('active');
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('create-modal').classList.remove('active');
-        }
-
-        function saveModal() {
-            if (currentView === 'decks') {
-                const name = document.getElementById('input-name').value.trim();
-                if (name) {
-                    data.push({ id: Date.now().toString(), name, blocks: [] });
-                    saveData();
-                    closeModal();
-                    render();
+            if (!appData.decks.some(d => d.id === uiState.studyDeckId)) {
+                uiState.studyDeckId = appData.decks[0].id;
+                uiState.studyBlockId = 'all';
+                uiState.studyIndex = 0;
+            } else {
+                const sDeck = appData.decks.find(d => d.id === uiState.studyDeckId);
+                if (uiState.studyBlockId !== 'all' && !sDeck.blocks.some(b => b.id === uiState.studyBlockId)) {
+                    uiState.studyBlockId = 'all';
+                    uiState.studyIndex = 0;
                 }
-            } else if (currentView === 'blocks') {
-                const name = document.getElementById('input-name').value.trim();
-                if (name) {
-                    const deck = data.find(d => d.id === activeDeckId);
-                    deck.blocks.push({ id: Date.now().toString(), name, cards: [] });
-                    saveData();
-                    closeModal();
-                    render();
-                }
-            } else if (currentView === 'cards') {
-                const q = document.getElementById('input-q').value.trim();
-                const a = document.getElementById('input-a').value.trim();
-                if (q && a) {
-                    const deck = data.find(d => d.id === activeDeckId);
-                    const block = deck.blocks.find(b => b.id === activeBlockId);
-                    block.cards.push({ q, a });
-                    saveData();
-                    closeModal();
-                    render();
+            }
+
+            if (!appData.decks.some(d => d.id === uiState.editorDeckId)) {
+                uiState.editorDeckId = appData.decks[0].id;
+                uiState.editorBlockId = 'all';
+            } else {
+                const eDeck = appData.decks.find(d => d.id === uiState.editorDeckId);
+                if (uiState.editorBlockId !== 'all' && !eDeck.blocks.some(b => b.id === uiState.editorBlockId)) {
+                    uiState.editorBlockId = 'all';
                 }
             }
         }
 
-        // Mass text import logic
-        function openImportModal() {
-            document.getElementById('import-modal').classList.add('active');
+        function updateTopStats() {
+            document.getElementById('header-stats').textContent = `Колод: ${appData.decks.length} • Карточек: ${appData.cards.length}`;
         }
 
-        function closeImportModal() {
-            document.getElementById('import-modal').classList.remove('active');
+        function renderAll() {
+            validateStateIntegrity();
+            updateTopStats();
+            renderDecksTab();
+            renderStudyTab();
+            renderAITabSelectors();
+            renderEditorTab();
+            renderShareTab();
         }
 
-        function processImport() {
-            const text = document.getElementById('import-textarea').value;
-            if (!text.trim()) return;
+        // ==================== НАВИГАЦИЯ ПО ВКЛАДКАМ ====================
+        function switchTab(tabName, shouldSave = true) {
+            uiState.activeTab = tabName;
+            if (shouldSave) saveAllToStorage();
 
-            const deck = data.find(d => d.id === activeDeckId);
-            if (!deck) return;
-
-            // Simple parser for blocks and cards format
-            const blockChunks = text.split(/(?=Блок \d+[\.:])/i);
-
-            blockChunks.forEach(chunk => {
-                if (!chunk.trim()) return;
-                
-                const lines = chunk.trim().split('\n');
-                let blockName = lines[0].replace(/^Блок \d+[\.:]?\s*/i, '').trim();
-                if (!blockName) blockName = 'Импортированный блок';
-
-                const newBlock = { id: Date.now() + Math.random().toString(), name: blockName, cards: [] };
-
-                // Parse cards inside chunk
-                const cardChunks = chunk.split(/(?=Карточка \d+)/i);
-                cardChunks.forEach(cChunk => {
-                    const qMatch = cChunk.match(/[ВB]:\s*([\s\S]*?)(?=\n\s*[ОO]:|$)/i);
-                    const aMatch = cChunk.match(/[ОO]:\s*([\s\S]*?)(?=\n\s*Карточка|$)/i);
-
-                    if (qMatch && aMatch) {
-                        newBlock.cards.push({
-                            q: qMatch[1].trim(),
-                            a: aMatch[1].trim()
-                        });
-                    }
-                });
-
-                if (newBlock.cards.length > 0) {
-                    deck.blocks.push(newBlock);
+            const tabs = ['decks', 'study', 'ai', 'editor', 'share'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm flex flex-col sm:flex-row items-center justify-center gap-1";
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = "py-2 px-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex flex-col sm:flex-row items-center justify-center gap-1";
                 }
             });
 
-            saveData();
-            closeImportModal();
-            render();
+            renderAll();
         }
 
-        // Initial render
-        render();
+        // ==================== ВКЛАДКА 1: КОЛОДЫ И БЛОКИ ====================
+        function renderDecksTab() {
+            const emptyEl = document.getElementById('decks-empty-state');
+            const popEl = document.getElementById('decks-populated-state');
+            const container = document.getElementById('decks-list-container');
+
+            if (appData.decks.length === 0) {
+                emptyEl.classList.remove('hidden');
+                popEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            popEl.classList.remove('hidden');
+
+            container.innerHTML = appData.decks.map(deck => {
+                const deckCards = appData.cards.filter(c => c.deckId === deck.id);
+                const blocksHtml = deck.blocks.map(blk => {
+                    const blkCount = deckCards.filter(c => c.blockId === blk.id).length;
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                            <button onclick="goToStudyBlock('${deck.id}', '${blk.id}')" class="flex-1 text-left flex items-center gap-2 min-w-0 group">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                                <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 truncate group-hover:text-indigo-600 transition-colors">${escapeHtml(blk.name)}</span>
+                                <span class="text-[11px] font-medium text-slate-400 shrink-0">(${blkCount} карт.)</span>
+                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openCardModal('add', '${deck.id}', '${blk.id}')" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors" title="Добавить карточку в блок">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                </button>
+                                <button onclick="openBlockModal('edit', '${deck.id}', '${blk.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors" title="Переименовать блок">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </button>
+                                <button onclick="confirmDeleteBlock('${deck.id}', '${blk.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Удалить блок">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">${escapeHtml(deck.name)}</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Блоков: ${deck.blocks.length} • Карточек: ${deckCards.length}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="goToStudyDeck('${deck.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 transition-colors">
+                                    Учить
+                                </button>
+                                <button onclick="openDeckModal('edit', '${deck.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Переименовать колоду">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </button>
+                                <button onclick="confirmDeleteDeck('${deck.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Удалить колоду">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            ${blocksHtml || '<p class="text-xs text-slate-400 italic py-1">В этой колоде пока нет блоков</p>'}
+                        </div>
+
+                        <div class="pt-1">
+                            <button onclick="openBlockModal('add', '${deck.id}')" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-indigo-500 hover:text-indigo-600 transition-colors flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                <span>Добавить блок в эту колоду</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function goToStudyDeck(deckId) {
+            uiState.studyDeckId = deckId;
+            uiState.studyBlockId = 'all';
+            uiState.studyOnlyHard = false;
+            uiState.studyIndex = 0;
+            saveAllToStorage();
+            switchTab('study');
+        }
+
+        function goToStudyBlock(deckId, blockId) {
+            uiState.studyDeckId = deckId;
+            uiState.studyBlockId = blockId;
+            uiState.studyOnlyHard = false;
+            uiState.studyIndex = 0;
+            saveAllToStorage();
+            switchTab('study');
+        }
+
+        // Модальное окно Колоды
+        function openDeckModal(mode, deckId = '') {
+            const modal = document.getElementById('modal-deck');
+            const title = document.getElementById('modal-deck-title');
+            const idInput = document.getElementById('deck-modal-id');
+            const nameInput = document.getElementById('deck-modal-name');
+            const firstBlockWrap = document.getElementById('deck-modal-first-block-wrap');
+            const firstBlockInput = document.getElementById('deck-modal-first-block');
+
+            if (mode === 'add') {
+                title.textContent = "Новая колода";
+                idInput.value = "";
+                nameInput.value = "";
+                firstBlockInput.value = "";
+                firstBlockWrap.classList.remove('hidden');
+            } else {
+                const deck = appData.decks.find(d => d.id === deckId);
+                if (!deck) return;
+                title.textContent = "Переименовать колоду";
+                idInput.value = deck.id;
+                nameInput.value = deck.name;
+                firstBlockWrap.classList.add('hidden');
+            }
+            modal.classList.remove('hidden');
+            setTimeout(() => nameInput.focus(), 50);
+        }
+
+        function saveDeckModal() {
+            const id = document.getElementById('deck-modal-id').value;
+            const name = document.getElementById('deck-modal-name').value.trim();
+            const firstBlockName = document.getElementById('deck-modal-first-block').value.trim();
+
+            if (!name) {
+                showToast("Введите название колоды");
+                return;
+            }
+
+            if (!id) {
+                const newDeckId = uid('deck');
+                const initialBlocks = [];
+                if (firstBlockName) {
+                    initialBlocks.push({ id: uid('blk'), name: firstBlockName });
+                } else {
+                    initialBlocks.push({ id: uid('blk'), name: "Блок 1" });
+                }
+                appData.decks.push({
+                    id: newDeckId,
+                    name: name,
+                    blocks: initialBlocks
+                });
+                uiState.studyDeckId = newDeckId;
+                uiState.studyBlockId = 'all';
+                uiState.editorDeckId = newDeckId;
+                showToast("Колода создана!");
+            } else {
+                const deck = appData.decks.find(d => d.id === id);
+                if (deck) {
+                    deck.name = name;
+                    showToast("Название колоды обновлено");
+                }
+            }
+
+            saveAllToStorage();
+            closeModal('modal-deck');
+            renderAll();
+        }
+
+        function confirmDeleteDeck(deckId) {
+            const deck = appData.decks.find(d => d.id === deckId);
+            if (!deck) return;
+            openConfirm(
+                "Удалить колоду?",
+                `Колода «${deck.name}», все её блоки и карточки будут удалены безвозвратно.`,
+                () => {
+                    appData.decks = appData.decks.filter(d => d.id !== deckId);
+                    appData.cards = appData.cards.filter(c => c.deckId !== deckId);
+                    saveAllToStorage();
+                    renderAll();
+                    showToast("Колода удалена");
+                }
+            );
+        }
+
+        // Модальное окно Блока
+        function openBlockModal(mode, deckId, blockId = '') {
+            const deck = appData.decks.find(d => d.id === deckId);
+            if (!deck) return;
+
+            document.getElementById('block-modal-deck-id').value = deckId;
+            const idInput = document.getElementById('block-modal-id');
+            const nameInput = document.getElementById('block-modal-name');
+            const title = document.getElementById('modal-block-title');
+
+            if (mode === 'add') {
+                title.textContent = "Новый блок";
+                idInput.value = "";
+                nameInput.value = "";
+            } else {
+                const blk = deck.blocks.find(b => b.id === blockId);
+                if (!blk) return;
+                title.textContent = "Переименовать блок";
+                idInput.value = blk.id;
+                nameInput.value = blk.name;
+            }
+
+            document.getElementById('modal-block').classList.remove('hidden');
+            setTimeout(() => nameInput.focus(), 50);
+        }
+
+        function saveBlockModal() {
+            const deckId = document.getElementById('block-modal-deck-id').value;
+            const blockId = document.getElementById('block-modal-id').value;
+            const name = document.getElementById('block-modal-name').value.trim();
+
+            if (!name) {
+                showToast("Введите название блока");
+                return;
+            }
+
+            const deck = appData.decks.find(d => d.id === deckId);
+            if (!deck) return;
+
+            if (!blockId) {
+                deck.blocks.push({ id: uid('blk'), name });
+                showToast("Блок добавлен");
+            } else {
+                const blk = deck.blocks.find(b => b.id === blockId);
+                if (blk) {
+                    blk.name = name;
+                    showToast("Блок переименован");
+                }
+            }
+
+            saveAllToStorage();
+            closeModal('modal-block');
+            renderAll();
+        }
+
+        function confirmDeleteBlock(deckId, blockId) {
+            const deck = appData.decks.find(d => d.id === deckId);
+            if (!deck) return;
+            const blk = deck.blocks.find(b => b.id === blockId);
+            if (!blk) return;
+
+            openConfirm(
+                "Удалить блок?",
+                `Блок «${blk.name}» и все карточки внутри него будут удалены.`,
+                () => {
+                    deck.blocks = deck.blocks.filter(b => b.id !== blockId);
+                    appData.cards = appData.cards.filter(c => !(c.deckId === deckId && c.blockId === blockId));
+                    saveAllToStorage();
+                    renderAll();
+                    showToast("Блок удалён");
+                }
+            );
+        }
+
+        // ==================== ВКЛАДКА 2: УЧИТЬ ====================
+        function getStudyDeck() {
+            return appData.decks.find(d => d.id === uiState.studyDeckId) || null;
+        }
+
+        function getFilteredStudyCards() {
+            const deck = getStudyDeck();
+            if (!deck) return [];
+            return appData.cards.filter(c => {
+                if (c.deckId !== deck.id) return false;
+                if (uiState.studyBlockId !== 'all' && c.blockId !== uiState.studyBlockId) return false;
+                if (uiState.studyOnlyHard && !c.isHard) return false;
+                return true;
+            });
+        }
+
+        function renderStudyTab() {
+            const emptyEl = document.getElementById('study-empty-state');
+            const activeEl = document.getElementById('study-active-state');
+
+            if (appData.decks.length === 0) {
+                emptyEl.classList.remove('hidden');
+                activeEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            activeEl.classList.remove('hidden');
+
+            // Селектор колоды
+            const deckSelect = document.getElementById('study-deck-select');
+            deckSelect.innerHTML = appData.decks.map(d => {
+                const count = appData.cards.filter(c => c.deckId === d.id).length;
+                return `<option value="${d.id}">${escapeHtml(d.name)} (${count})</option>`;
+            }).join('');
+            deckSelect.value = uiState.studyDeckId;
+
+            // Селектор блока
+            const currentDeck = getStudyDeck();
+            const blockSelect = document.getElementById('study-block-select');
+            if (currentDeck) {
+                const deckTotal = appData.cards.filter(c => c.deckId === currentDeck.id).length;
+                blockSelect.innerHTML = `<option value="all">Все блоки (${deckTotal})</option>` +
+                    currentDeck.blocks.map(b => {
+                        const bCount = appData.cards.filter(c => c.deckId === currentDeck.id && c.blockId === b.id).length;
+                        return `<option value="${b.id}">${escapeHtml(b.name)} (${bCount})</option>`;
+                    }).join('');
+                blockSelect.value = uiState.studyBlockId;
+            }
+
+            // Счётчик сложных в выбранной колоде/блоке
+            const hardCount = appData.cards.filter(c => {
+                if (c.deckId !== uiState.studyDeckId) return false;
+                if (uiState.studyBlockId !== 'all' && c.blockId !== uiState.studyBlockId) return false;
+                return c.isHard;
+            }).length;
+            document.getElementById('study-hard-count').textContent = hardCount;
+
+            // Стили кнопки "Только сложные"
+            const hardBtn = document.getElementById('btn-hard-filter');
+            if (uiState.studyOnlyHard) {
+                hardBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500 text-white border border-amber-500 transition-all flex items-center justify-center gap-1.5 shadow-sm";
+            } else {
+                hardBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-transparent transition-all flex items-center justify-center gap-1.5";
+            }
+
+            // Отрисовка текущей карточки
+            const cardsList = getFilteredStudyCards();
+            const inner = document.getElementById('card-3d-inner');
+            isCardFlipped = false;
+            inner.classList.remove('rotate-y-180');
+
+            if (cardsList.length === 0) {
+                document.getElementById('card-front-badge').textContent = currentDeck ? currentDeck.name : "Пусто";
+                document.getElementById('card-front-text').textContent = uiState.studyOnlyHard
+                    ? "В этом разделе нет карточек, отмеченных как сложные!"
+                    : "В этом блоке пока нет карточек.";
+                document.getElementById('card-back-text').textContent = "Добавьте карточки через «Генератор» или «Редактор».";
+                document.getElementById('study-progress-label').textContent = "0 из 0";
+                document.getElementById('study-progress-percent').textContent = "0%";
+                document.getElementById('study-progress-bar').style.width = "0%";
+                return;
+            }
+
+            if (uiState.studyIndex >= cardsList.length) uiState.studyIndex = 0;
+            if (uiState.studyIndex < 0) uiState.studyIndex = cardsList.length - 1;
+
+            const card = cardsList[uiState.studyIndex];
+            const blkObj = currentDeck ? currentDeck.blocks.find(b => b.id === card.blockId) : null;
+            document.getElementById('card-front-badge').textContent = blkObj ? blkObj.name : "Блок";
+            document.getElementById('card-front-text').textContent = card.question;
+            document.getElementById('card-back-text').textContent = card.answer;
+
+            const starBtn = document.getElementById('card-star-btn');
+            if (card.isHard) {
+                starBtn.className = "p-2 -mr-2 -mt-2 rounded-full text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors";
+            } else {
+                starBtn.className = "p-2 -mr-2 -mt-2 rounded-full text-slate-300 dark:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors";
+            }
+
+            const pct = Math.round(((uiState.studyIndex + 1) / cardsList.length) * 100);
+            document.getElementById('study-progress-label').textContent = `Карточка ${uiState.studyIndex + 1} из ${cardsList.length}`;
+            document.getElementById('study-progress-percent').textContent = `${pct}%`;
+            document.getElementById('study-progress-bar').style.width = `${pct}%`;
+        }
+
+        function onStudyDeckChange() {
+            uiState.studyDeckId = document.getElementById('study-deck-select').value;
+            uiState.studyBlockId = 'all';
+            uiState.studyIndex = 0;
+            saveAllToStorage();
+            renderStudyTab();
+        }
+
+        function onStudyBlockChange() {
+            uiState.studyBlockId = document.getElementById('study-block-select').value;
+            uiState.studyIndex = 0;
+            saveAllToStorage();
+            renderStudyTab();
+        }
+
+        function toggleStudyHardFilter() {
+            uiState.studyOnlyHard = !uiState.studyOnlyHard;
+            uiState.studyIndex = 0;
+            saveAllToStorage();
+            renderStudyTab();
+        }
+
+        function flipCard() {
+            if (getFilteredStudyCards().length === 0) return;
+            isCardFlipped = !isCardFlipped;
+            const inner = document.getElementById('card-3d-inner');
+            if (isCardFlipped) inner.classList.add('rotate-y-180');
+            else inner.classList.remove('rotate-y-180');
+        }
+
+        function nextCard() {
+            const list = getFilteredStudyCards();
+            if (list.length === 0) return;
+            uiState.studyIndex = (uiState.studyIndex + 1) % list.length;
+            saveAllToStorage();
+            renderStudyTab();
+        }
+
+        function prevCard() {
+            const list = getFilteredStudyCards();
+            if (list.length === 0) return;
+            uiState.studyIndex = (uiState.studyIndex - 1 + list.length) % list.length;
+            saveAllToStorage();
+            renderStudyTab();
+        }
+
+        function toggleCurrentHard() {
+            const list = getFilteredStudyCards();
+            if (list.length === 0) return;
+            const card = list[uiState.studyIndex];
+            card.isHard = !card.isHard;
+            saveAllToStorage();
+            renderStudyTab();
+            showToast(card.isHard ? "Добавлено в сложные" : "Убрано из сложных");
+        }
+
+        function markRepeatCard() {
+            const list = getFilteredStudyCards();
+            if (list.length === 0) return;
+            const card = list[uiState.studyIndex];
+            card.isHard = true;
+            saveAllToStorage();
+            showToast("Отложено в сложные");
+            nextCard();
+        }
+
+        function markKnowCard() {
+            const list = getFilteredStudyCards();
+            if (list.length === 0) return;
+            const card = list[uiState.studyIndex];
+            if (uiState.studyOnlyHard && card.isHard) {
+                card.isHard = false;
+                saveAllToStorage();
+                showToast("Усвоено! Убрано из сложных");
+                renderStudyTab();
+                return;
+            }
+            showToast("Отлично! Следующая");
+            nextCard();
+        }
+
+        function shuffleStudyCards() {
+            for (let i = appData.cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [appData.cards[i], appData.cards[j]] = [appData.cards[j], appData.cards[i]];
+            }
+            uiState.studyIndex = 0;
+            saveAllToStorage();
+            renderStudyTab();
+            showToast("Карточки перемешаны");
+        }
+
+        function openEditCurrentStudyCard() {
+            const list = getFilteredStudyCards();
+            if (list.length === 0) return;
+            const card = list[uiState.studyIndex];
+            openCardModal('edit', card.deckId, card.blockId, card.id);
+        }
+
+        // ==================== ВКЛАДКА 3: ГЕНЕРАТОР ИИ (GEMINI API) ====================
+        function renderAITabSelectors() {
+            const deckSelect = document.getElementById('ai-deck-select');
+            const prevDeckVal = deckSelect.value;
+
+            let deckOptions = `<option value="__new__">+ Создать новую колоду...</option>`;
+            deckOptions += appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            deckSelect.innerHTML = deckOptions;
+
+            if (appData.decks.some(d => d.id === prevDeckVal)) {
+                deckSelect.value = prevDeckVal;
+            } else if (uiState.studyDeckId && appData.decks.some(d => d.id === uiState.studyDeckId)) {
+                deckSelect.value = uiState.studyDeckId;
+            } else {
+                deckSelect.value = '__new__';
+            }
+
+            onAIDeckChange();
+        }
+
+        function onAIDeckChange() {
+            const deckVal = document.getElementById('ai-deck-select').value;
+            const blockSelect = document.getElementById('ai-block-select');
+            const newDeckWrap = document.getElementById('ai-new-deck-wrap');
+
+            if (deckVal === '__new__') {
+                newDeckWrap.classList.remove('hidden');
+                blockSelect.innerHTML = `<option value="__new__">+ Создать новый блок...</option>`;
+                blockSelect.value = '__new__';
+            } else {
+                newDeckWrap.classList.add('hidden');
+                const deck = appData.decks.find(d => d.id === deckVal);
+                let blockOptions = `<option value="__new__">+ Создать новый блок...</option>`;
+                if (deck) {
+                    blockOptions += deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+                }
+                blockSelect.innerHTML = blockOptions;
+                if (deck && deck.blocks.length > 0) {
+                    blockSelect.value = deck.blocks[0].id;
+                } else {
+                    blockSelect.value = '__new__';
+                }
+            }
+            onAIBlockSelectChange();
+        }
+
+        function onAIBlockSelectChange() {
+            const blockVal = document.getElementById('ai-block-select').value;
+            const newBlockWrap = document.getElementById('ai-new-block-wrap');
+            if (blockVal === '__new__') {
+                newBlockWrap.classList.remove('hidden');
+            } else {
+                newBlockWrap.classList.add('hidden');
+            }
+        }
+
+        function fillAIPreset(topicText, blockName, deckName) {
+            document.getElementById('ai-prompt-input').value = topicText;
+            const existingDeck = appData.decks.find(d => d.name.toLowerCase() === deckName.toLowerCase());
+            if (existingDeck) {
+                document.getElementById('ai-deck-select').value = existingDeck.id;
+                onAIDeckChange();
+                document.getElementById('ai-block-select').value = '__new__';
+                onAIBlockSelectChange();
+                document.getElementById('ai-new-block-name').value = blockName;
+            } else {
+                document.getElementById('ai-deck-select').value = '__new__';
+                onAIDeckChange();
+                document.getElementById('ai-new-deck-name').value = deckName;
+                document.getElementById('ai-new-block-name').value = blockName;
+            }
+        }
+
+        async function generateCardsWithAI() {
+            const promptText = document.getElementById('ai-prompt-input').value.trim();
+            const deckSel = document.getElementById('ai-deck-select').value;
+            const blockSel = document.getElementById('ai-block-select').value;
+            const newDeckName = document.getElementById('ai-new-deck-name').value.trim();
+            const newBlockName = document.getElementById('ai-new-block-name').value.trim();
+            const count = parseInt(document.getElementById('ai-count-input').value, 10) || 5;
+
+            if (!promptText) {
+                showToast("Напишите тему или вставьте текст");
+                return;
+            }
+
+            const btn = document.getElementById('btn-generate-ai');
+            const btnIcon = document.getElementById('ai-btn-icon');
+            const btnSpinner = document.getElementById('ai-btn-spinner');
+            const btnText = document.getElementById('ai-btn-text');
+            const statusBox = document.getElementById('ai-status-box');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            btnIcon.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            btnText.textContent = "Создаём карточки...";
+            statusBox.classList.add('hidden');
+
+            const systemPrompt = `Ты — дружелюбный помощник для создания учебных флеш-карточек (формат: короткий понятный вопрос -> точный и простой ответ для запоминания).
+Создай ровно ${count} карточек на русском языке по запросу пользователя. Вопросы и ответы должны быть лаконичными и понятными.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: `Тема / текст: ${promptText}\nКоличество карточек: ${count}` }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "question": { "type": "STRING" },
+                                "answer": { "type": "STRING" }
+                            },
+                            "propertyOrdering": ["question", "answer"]
+                        }
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error("Пустой ответ от ИИ");
+
+                const generated = JSON.parse(rawText);
+                if (!Array.isArray(generated) || generated.length === 0) {
+                    throw new Error("Некорректный формат ответа");
+                }
+
+                // Определяем или создаём целевую Колоду и Блок
+                let targetDeck = null;
+                if (deckSel === '__new__') {
+                    const finalDeckName = newDeckName || promptText.slice(0, 28) + (promptText.length > 28 ? "..." : "");
+                    targetDeck = {
+                        id: uid('deck'),
+                        name: finalDeckName,
+                        blocks: []
+                    };
+                    appData.decks.push(targetDeck);
+                } else {
+                    targetDeck = appData.decks.find(d => d.id === deckSel);
+                }
+
+                let targetBlock = null;
+                if (blockSel === '__new__' || !targetDeck.blocks.some(b => b.id === blockSel)) {
+                    const finalBlockName = newBlockName || `Блок ${targetDeck.blocks.length + 1}`;
+                    targetBlock = {
+                        id: uid('blk'),
+                        name: finalBlockName
+                    };
+                    targetDeck.blocks.push(targetBlock);
+                } else {
+                    targetBlock = targetDeck.blocks.find(b => b.id === blockSel);
+                }
+
+                // Добавляем сгенерированные карточки
+                generated.forEach(item => {
+                    appData.cards.push({
+                        id: uid('crd'),
+                        deckId: targetDeck.id,
+                        blockId: targetBlock.id,
+                        question: String(item.question || "").trim(),
+                        answer: String(item.answer || "").trim(),
+                        isHard: false
+                    });
+                });
+
+                uiState.studyDeckId = targetDeck.id;
+                uiState.studyBlockId = targetBlock.id;
+                uiState.studyOnlyHard = false;
+                uiState.studyIndex = 0;
+
+                saveAllToStorage();
+                renderAll();
+
+                statusBox.className = "rounded-2xl p-4 text-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-3";
+                statusBox.innerHTML = `
+                    <span>Готово! Добавлено <b>${generated.length}</b> карточек в «${escapeHtml(targetDeck.name)} → ${escapeHtml(targetBlock.name)}».</span>
+                    <button onclick="switchTab('study')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Начать учить</button>
+                `;
+                statusBox.classList.remove('hidden');
+                showToast(`Создано ${generated.length} карточек!`);
+
+            } catch (error) {
+                statusBox.className = "rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200";
+                statusBox.textContent = "Не удалось сгенерировать карточки. Проверьте интернет и попробуйте ещё раз.";
+                statusBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btnIcon.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                btnText.textContent = "Создать карточки";
+            }
+        }
+
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        // ==================== ВКЛАДКА 4: РЕДАКТОР КАРТОЧЕК ====================
+        function renderEditorTab() {
+            const emptyEl = document.getElementById('editor-empty-state');
+            const activeEl = document.getElementById('editor-active-state');
+
+            if (appData.decks.length === 0) {
+                emptyEl.classList.remove('hidden');
+                activeEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            activeEl.classList.remove('hidden');
+
+            const deckSelect = document.getElementById('editor-deck-select');
+            deckSelect.innerHTML = appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            deckSelect.value = uiState.editorDeckId;
+
+            const deck = appData.decks.find(d => d.id === uiState.editorDeckId);
+            const blockSelect = document.getElementById('editor-block-select');
+            if (deck) {
+                blockSelect.innerHTML = `<option value="all">Все блоки колоды</option>` +
+                    deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+                blockSelect.value = uiState.editorBlockId;
+            }
+
+            renderEditorList();
+        }
+
+        function onEditorDeckChange() {
+            uiState.editorDeckId = document.getElementById('editor-deck-select').value;
+            uiState.editorBlockId = 'all';
+            saveAllToStorage();
+            renderEditorTab();
+        }
+
+        function renderEditorList() {
+            const listEl = document.getElementById('editor-cards-list');
+            const query = document.getElementById('editor-search-input').value.toLowerCase().trim();
+            const deckId = document.getElementById('editor-deck-select').value;
+            const blockId = document.getElementById('editor-block-select').value;
+            uiState.editorBlockId = blockId;
+
+            const deck = appData.decks.find(d => d.id === deckId);
+            if (!deck) return;
+
+            const filtered = appData.cards.filter(c => {
+                if (c.deckId !== deckId) return false;
+                if (blockId !== 'all' && c.blockId !== blockId) return false;
+                if (query && !c.question.toLowerCase().includes(query) && !c.answer.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">В этом разделе пока нет карточек. Нажмите «+ Карточка», чтобы добавить.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(c => {
+                const blk = deck.blocks.find(b => b.id === c.blockId);
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 truncate">
+                                ${escapeHtml(blk ? blk.name : 'Блок')}
+                            </span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openCardModal('edit', '${c.deckId}', '${c.blockId}', '${c.id}')" class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors" title="Редактировать">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </button>
+                                <button onclick="confirmDeleteCard('${c.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Удалить">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-900 dark:text-slate-100">${escapeHtml(c.question)}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 whitespace-pre-line">${escapeHtml(c.answer)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Модальное окно Карточки
+        function openCardModal(mode, deckId = '', blockId = '', cardId = '') {
+            if (appData.decks.length === 0) {
+                showToast("Сначала создайте колоду");
+                openDeckModal('add');
+                return;
+            }
+
+            const targetDeckId = deckId || uiState.editorDeckId || appData.decks[0].id;
+            const deckSelect = document.getElementById('card-modal-deck');
+            deckSelect.innerHTML = appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            deckSelect.value = targetDeckId;
+
+            onCardModalDeckChange(blockId);
+
+            const idInput = document.getElementById('card-modal-id');
+            const qInput = document.getElementById('card-modal-question');
+            const aInput = document.getElementById('card-modal-answer');
+            const title = document.getElementById('modal-card-title');
+
+            if (mode === 'add') {
+                title.textContent = "Новая карточка";
+                idInput.value = "";
+                qInput.value = "";
+                aInput.value = "";
+            } else {
+                const card = appData.cards.find(c => c.id === cardId);
+                if (!card) return;
+                title.textContent = "Редактировать карточку";
+                idInput.value = card.id;
+                qInput.value = card.question;
+                aInput.value = card.answer;
+            }
+
+            document.getElementById('modal-card').classList.remove('hidden');
+            setTimeout(() => qInput.focus(), 50);
+        }
+
+        function onCardModalDeckChange(preferredBlockId = '') {
+            const deckId = document.getElementById('card-modal-deck').value;
+            const deck = appData.decks.find(d => d.id === deckId);
+            const blockSelect = document.getElementById('card-modal-block');
+
+            if (!deck) return;
+            if (deck.blocks.length === 0) {
+                deck.blocks.push({ id: uid('blk'), name: "Блок 1" });
+                saveAllToStorage();
+            }
+
+            blockSelect.innerHTML = deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+            if (preferredBlockId && deck.blocks.some(b => b.id === preferredBlockId)) {
+                blockSelect.value = preferredBlockId;
+            } else if (uiState.editorBlockId !== 'all' && deck.blocks.some(b => b.id === uiState.editorBlockId)) {
+                blockSelect.value = uiState.editorBlockId;
+            }
+        }
+
+        function saveCardModal() {
+            const cardId = document.getElementById('card-modal-id').value;
+            const deckId = document.getElementById('card-modal-deck').value;
+            const blockId = document.getElementById('card-modal-block').value;
+            const question = document.getElementById('card-modal-question').value.trim();
+            const answer = document.getElementById('card-modal-answer').value.trim();
+
+            if (!question || !answer) {
+                showToast("Заполните вопрос и ответ");
+                return;
+            }
+
+            if (!cardId) {
+                appData.cards.unshift({
+                    id: uid('crd'),
+                    deckId,
+                    blockId,
+                    question,
+                    answer,
+                    isHard: false
+                });
+                showToast("Карточка добавлена");
+            } else {
+                const card = appData.cards.find(c => c.id === cardId);
+                if (card) {
+                    card.deckId = deckId;
+                    card.blockId = blockId;
+                    card.question = question;
+                    card.answer = answer;
+                    showToast("Карточка сохранена");
+                }
+            }
+
+            saveAllToStorage();
+            closeModal('modal-card');
+            renderAll();
+        }
+
+        function confirmDeleteCard(cardId) {
+            openConfirm(
+                "Удалить карточку?",
+                "Карточка будет удалена из блока.",
+                () => {
+                    appData.cards = appData.cards.filter(c => c.id !== cardId);
+                    saveAllToStorage();
+                    renderAll();
+                    showToast("Карточка удалена");
+                }
+            );
+        }
+
+        // ==================== ВКЛАДКА 5: ОБМЕН (ЭКСПОРТ / ИМПОРТ) ====================
+        function renderShareTab() {
+            const sel = document.getElementById('share-deck-select');
+            const prev = sel.value;
+            let opts = `<option value="__all__">Все мои колоды (${appData.decks.length})</option>`;
+            opts += appData.decks.map(d => `<option value="${d.id}">Только колода: ${escapeHtml(d.name)}</option>`).join('');
+            sel.innerHTML = opts;
+            if (prev === '__all__' || appData.decks.some(d => d.id === prev)) {
+                sel.value = prev;
+            }
+            updateExportText();
+        }
+
+        function updateExportText() {
+            const area = document.getElementById('export-json-textarea');
+            if (appData.decks.length === 0) {
+                area.value = "";
+                return;
+            }
+            const target = document.getElementById('share-deck-select').value;
+            const decksToExport = target === '__all__'
+                ? appData.decks
+                : appData.decks.filter(d => d.id === target);
+
+            const exportObj = decksToExport.map(d => ({
+                deckName: d.name,
+                blocks: d.blocks.map(b => ({
+                    blockName: b.name,
+                    cards: appData.cards
+                        .filter(c => c.deckId === d.id && c.blockId === b.id)
+                        .map(c => ({ q: c.question, a: c.answer }))
+                }))
+            }));
+
+            area.value = JSON.stringify(exportObj);
+        }
+
+        function copyShareCode() {
+            const area = document.getElementById('export-json-textarea');
+            if (!area.value.trim()) {
+                showToast("Нет данных для копирования");
+                return;
+            }
+            area.select();
+            area.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+                showToast("Код скопирован! Отправьте его в MAX");
+            } catch (e) {
+                showToast("Выделите текст и скопируйте вручную");
+            }
+        }
+
+        function importShareCode() {
+            const raw = document.getElementById('import-json-textarea').value.trim();
+            if (!raw) {
+                showToast("Вставьте текст колоды");
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error("Неверный формат");
+                }
+
+                let addedDecks = 0;
+                let addedCards = 0;
+
+                parsed.forEach(dItem => {
+                    if (!dItem || !dItem.deckName || !Array.isArray(dItem.blocks)) return;
+                    const newDeckId = uid('deck');
+                    const newBlocks = [];
+
+                    dItem.blocks.forEach(bItem => {
+                        if (!bItem || !bItem.blockName) return;
+                        const newBlockId = uid('blk');
+                        newBlocks.push({ id: newBlockId, name: String(bItem.blockName).trim() });
+
+                        if (Array.isArray(bItem.cards)) {
+                            bItem.cards.forEach(cItem => {
+                                if (cItem && cItem.q && cItem.a) {
+                                    appData.cards.push({
+                                        id: uid('crd'),
+                                        deckId: newDeckId,
+                                        blockId: newBlockId,
+                                        question: String(cItem.q).trim(),
+                                        answer: String(cItem.a).trim(),
+                                        isHard: false
+                                    });
+                                    addedCards++;
+                                }
+                            });
+                        }
+                    });
+
+                    if (newBlocks.length === 0) {
+                        newBlocks.push({ id: uid('blk'), name: "Блок 1" });
+                    }
+
+                    appData.decks.push({
+                        id: newDeckId,
+                        name: String(dItem.deckName).trim(),
+                        blocks: newBlocks
+                    });
+                    addedDecks++;
+                    uiState.studyDeckId = newDeckId;
+                    uiState.studyBlockId = 'all';
+                });
+
+                if (addedDecks === 0) throw new Error("Не найдено колод");
+
+                document.getElementById('import-json-textarea').value = "";
+                saveAllToStorage();
+                renderAll();
+                showToast(`Загружено колод: ${addedDecks}, карточек: ${addedCards}`);
+                switchTab('decks');
+            } catch (e) {
+                showToast("Ошибка: неверный код колоды");
+            }
+        }
+
+        // ==================== ОБЩИЕ ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function openConfirm(title, text, onYes) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-text').textContent = text;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.onclick = () => {
+                closeModal('modal-confirm');
+                onYes();
+            };
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
     </script>
 </body>
 </html>
