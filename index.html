@@ -74,7 +74,10 @@
                     </svg>
                 </div>
                 <div class="truncate">
-                    <h1 class="text-base font-bold leading-tight truncate">Умные карточки</h1>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-base font-bold leading-tight truncate">Умные карточки</h1>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">v1.2.0</span>
+                    </div>
                     <p id="header-stats" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Колод: 0 • Карточек: 0</p>
                 </div>
             </div>
@@ -87,6 +90,14 @@
                     </svg>
                     <span id="api-header-label">API-ключ</span>
                     <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+
+                <!-- Кнопка обратной связи -->
+                <button onclick="openFeedbackModal()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-semibold shadow-md shadow-indigo-500/20 transition-all inline-flex items-center gap-1.5 shrink-0" title="Обратная связь" aria-label="Обратная связь">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <span class="hidden min-[440px]:inline">Обратная связь</span>
                 </button>
 
                 <!-- Кнопка смены темы -->
@@ -380,25 +391,39 @@
                         <textarea id="ai-prompt-input" rows="3" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Например: Планеты Солнечной системы — интересные факты простым языком..."></textarea>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Сколько карточек создать?</label>
-                            <select id="ai-count-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <select id="ai-count-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="5" selected>5 карточек</option>
                                 <option value="10">10 карточек</option>
                                 <option value="15">15 карточек</option>
+                                <option value="20">20 карточек</option>
                             </select>
                         </div>
 
-                        <button onclick="generateCardsWithAI()" id="btn-generate-ai" class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
-                            <svg id="ai-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                            <svg id="ai-btn-spinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            <span id="ai-btn-text">Создать карточки</span>
-                        </button>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Модель нейросети</label>
+                            <select id="ai-model-select" onchange="onAIModelChange()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="gemini-3.8-flash">Gemini 3.8 Flash (основная)</option>
+                                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (лёгкая, больше лимит)</option>
+                            </select>
+                        </div>
                     </div>
+
+                    <label class="flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                        <input type="checkbox" id="ai-auto-fallback-checkbox" onchange="onAIAutoFallbackChange()" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked>
+                        <span>Если очередь занята или лимит исчерпан — автоматически пробовать <b>Flash-Lite</b></span>
+                    </label>
+
+                    <button onclick="generateCardsWithAI()" id="btn-generate-ai" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+                        <svg id="ai-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <svg id="ai-btn-spinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span id="ai-btn-text">Создать карточки</span>
+                    </button>
                 </div>
 
                 <!-- Блок результата или точной диагностики ошибки -->
@@ -720,6 +745,82 @@
         </div>
     </div>
 
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ОБРАТНАЯ СВЯЗЬ ==================== -->
+    <div id="modal-feedback" onclick="if (event.target === this) closeModal('modal-feedback')" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-lg font-bold leading-tight">Обратная связь</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Умные карточки • Версия 1.2.0</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-feedback')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" aria-label="Закрыть">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="rounded-2xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-800/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Есть идея новой функции, нашли ошибку или хотите поделиться отзывом? Выберите тему и напишите на почту разработчика.
+            </div>
+
+            <!-- Выбор темы обращения -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Тема письма</label>
+                <div class="grid grid-cols-2 gap-2" id="feedback-topics-grid">
+                    <button type="button" onclick="selectFeedbackTopic('Идея для приложения')" data-topic="Идея для приложения" class="feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-all flex items-center gap-2">
+                        <span>💡</span><span>Идея / функция</span>
+                    </button>
+                    <button type="button" onclick="selectFeedbackTopic('Сообщение об ошибке')" data-topic="Сообщение об ошибке" class="feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-all flex items-center gap-2">
+                        <span>🐞</span><span>Ошибка</span>
+                    </button>
+                    <button type="button" onclick="selectFeedbackTopic('Вопрос по работе')" data-topic="Вопрос по работе" class="feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-all flex items-center gap-2">
+                        <span>💬</span><span>Вопрос</span>
+                    </button>
+                    <button type="button" onclick="selectFeedbackTopic('Отзыв о приложении')" data-topic="Отзыв о приложении" class="feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-all flex items-center gap-2">
+                        <span>⭐</span><span>Отзыв</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Текст сообщения -->
+            <div>
+                <label for="feedback-message-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Сообщение (необязательно)</label>
+                <textarea id="feedback-message-input" oninput="updateFeedbackMailto()" rows="3" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Напишите здесь пару слов — текст сразу подставится в письмо..."></textarea>
+            </div>
+
+            <!-- Адрес почты с быстрым копированием -->
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5">
+                <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Почта разработчика</div>
+                    <div class="text-xs sm:text-sm font-mono font-semibold text-slate-800 dark:text-slate-200 truncate">kocheshkov_ad@bk.ru</div>
+                </div>
+                <button type="button" onclick="copyFeedbackEmail()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors shrink-0 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Копировать</span>
+                </button>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('modal-feedback')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    Закрыть
+                </button>
+                <a id="feedback-mailto-btn" href="mailto:kocheshkov_ad@bk.ru" onclick="handleFeedbackMailClick()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition-all inline-flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                    <span>Написать на почту</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Всплывающее уведомление -->
     <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
         <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold whitespace-nowrap">
@@ -728,15 +829,26 @@
     </div>
 
     <script>
-        // Ключи постоянной памяти в браузере (localStorage)
-        const STORAGE_KEY_DATA      = 'kids_smart_flashcards_hierarchy_v1';
-        const STORAGE_KEY_UI        = 'kids_smart_flashcards_ui_state_v1';
-        const STORAGE_KEY_THEME     = 'kids_smart_flashcards_theme_v1';
-        const STORAGE_KEY_API_KEY   = 'gemini_api_key';
-        const STORAGE_KEY_PROXY_URL = 'gemini_cf_proxy_url';
+        // Версия приложения и почта для обратной связи
+        const APP_VERSION    = '1.2.0';
+        const FEEDBACK_EMAIL = 'kocheshkov_ad@bk.ru';
 
-        // Актуальная стабильная модель Gemini
-        const GEMINI_MODEL = 'gemini-3.8-flash';
+        // Ключи постоянной памяти в браузере (localStorage)
+        const STORAGE_KEY_DATA          = 'kids_smart_flashcards_hierarchy_v1';
+        const STORAGE_KEY_UI            = 'kids_smart_flashcards_ui_state_v1';
+        const STORAGE_KEY_THEME         = 'kids_smart_flashcards_theme_v1';
+        const STORAGE_KEY_API_KEY       = 'gemini_api_key';
+        const STORAGE_KEY_PROXY_URL     = 'gemini_cf_proxy_url';
+        const STORAGE_KEY_MODEL         = 'gemini_selected_model';
+        const STORAGE_KEY_AUTO_FALLBACK = 'gemini_auto_fallback';
+
+        // Доступные модели Gemini
+        const GEMINI_DEFAULT_MODEL  = 'gemini-3.8-flash';
+        const GEMINI_FALLBACK_MODEL = 'gemini-3.1-flash-lite';
+        const GEMINI_MODEL_LABELS   = {
+            'gemini-3.8-flash': 'Gemini 3.8 Flash',
+            'gemini-3.1-flash-lite': 'Gemini 3.1 Flash-Lite'
+        };
 
         let appData = {
             decks: [],
@@ -764,6 +876,7 @@
             loadTheme();
             loadAllFromStorage();
             validateStateIntegrity();
+            initAIModelControls();
             updateApiKeyUIStatus();
             renderAll();
             switchTab(uiState.activeTab || (appData.decks.length === 0 ? 'decks' : 'study'), false);
@@ -873,8 +986,39 @@
             return url.replace(/\/+$/, '');
         }
 
-        function buildGeminiEndpoint(apiKey, proxyUrl) {
-            const path = `/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        function getSavedModel() {
+            const saved = (localStorage.getItem(STORAGE_KEY_MODEL) || '').trim();
+            return GEMINI_MODEL_LABELS[saved] ? saved : GEMINI_DEFAULT_MODEL;
+        }
+
+        function isAutoFallbackEnabled() {
+            const raw = localStorage.getItem(STORAGE_KEY_AUTO_FALLBACK);
+            return raw === null ? true : raw === 'true';
+        }
+
+        function initAIModelControls() {
+            const sel = document.getElementById('ai-model-select');
+            const cb = document.getElementById('ai-auto-fallback-checkbox');
+            if (sel) sel.value = getSavedModel();
+            if (cb) cb.checked = isAutoFallbackEnabled();
+        }
+
+        function onAIModelChange() {
+            const sel = document.getElementById('ai-model-select');
+            if (!sel) return;
+            localStorage.setItem(STORAGE_KEY_MODEL, sel.value);
+            clearAICooldown();
+            showToast(`Выбрана модель: ${GEMINI_MODEL_LABELS[sel.value] || sel.value}`);
+        }
+
+        function onAIAutoFallbackChange() {
+            const cb = document.getElementById('ai-auto-fallback-checkbox');
+            if (!cb) return;
+            localStorage.setItem(STORAGE_KEY_AUTO_FALLBACK, cb.checked ? 'true' : 'false');
+        }
+
+        function buildGeminiEndpoint(apiKey, proxyUrl, modelName = getSavedModel()) {
+            const path = `/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
             if (proxyUrl) {
                 return `${proxyUrl}${path}`;
             }
@@ -987,7 +1131,8 @@
             testBox.classList.remove('hidden');
 
             try {
-                const url = buildGeminiEndpoint(keyVal, proxyVal);
+                const activeModel = getSavedModel();
+                const url = buildGeminiEndpoint(keyVal, proxyVal, activeModel);
                 const res = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -998,8 +1143,9 @@
 
                 const data = await res.json().catch(() => null);
                 if (!res.ok) {
-                    const serverMsg = data?.error?.message || `HTTP ${res.status} ${res.statusText}`;
-                    throw new Error(serverMsg);
+                    const err = new Error(data?.error?.message || `HTTP ${res.status} ${res.statusText}`);
+                    err.status = res.status;
+                    throw err;
                 }
 
                 // Сохраняем при успешной проверке
@@ -1009,10 +1155,11 @@
                 updateApiKeyUIStatus();
 
                 testBox.className = "rounded-xl p-3 text-xs bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-medium";
-                testBox.textContent = `Соединение успешно установлено! Модель ${GEMINI_MODEL} отвечает. Настройки сохранены.`;
+                testBox.textContent = `Соединение установлено! Модель ${GEMINI_MODEL_LABELS[activeModel] || activeModel} отвечает. Настройки сохранены.`;
             } catch (err) {
+                const info = translateGeminiError(err, proxyVal);
                 testBox.className = "rounded-xl p-3 text-xs bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 space-y-1";
-                testBox.innerHTML = `<div class="font-bold">Ошибка соединения:</div><div class="font-mono break-words">${escapeHtml(err.message || String(err))}</div>`;
+                testBox.innerHTML = `<div class="font-bold">${escapeHtml(info.title)}</div><div>${escapeHtml(info.description)}</div>`;
             } finally {
                 testBtn.disabled = false;
                 testBtn.textContent = "Проверить связь";
@@ -1564,7 +1711,194 @@
             }
         }
 
+        let aiCooldownTimer = null;
+        let aiCooldownSeconds = 0;
+
+        function clearAICooldown() {
+            if (aiCooldownTimer) {
+                clearInterval(aiCooldownTimer);
+                aiCooldownTimer = null;
+            }
+            aiCooldownSeconds = 0;
+            const btn = document.getElementById('btn-generate-ai');
+            const btnText = document.getElementById('ai-btn-text');
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+            if (btnText) {
+                btnText.textContent = "Создать карточки";
+            }
+        }
+
+        function startAICooldown(seconds = 12) {
+            clearAICooldown();
+            aiCooldownSeconds = seconds;
+            const btn = document.getElementById('btn-generate-ai');
+            const btnText = document.getElementById('ai-btn-text');
+            if (!btn || !btnText) return;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+            btnText.textContent = `Пауза ${aiCooldownSeconds} сек (бережем лимит)...`;
+
+            aiCooldownTimer = setInterval(() => {
+                aiCooldownSeconds--;
+                if (aiCooldownSeconds <= 0) {
+                    clearAICooldown();
+                } else {
+                    btnText.textContent = `Пауза ${aiCooldownSeconds} сек (бережем лимит)...`;
+                }
+            }, 1000);
+        }
+
+        function switchToLiteAndRetry(shouldRetry = false) {
+            const sel = document.getElementById('ai-model-select');
+            if (sel) {
+                sel.value = GEMINI_FALLBACK_MODEL;
+                localStorage.setItem(STORAGE_KEY_MODEL, GEMINI_FALLBACK_MODEL);
+            }
+            clearAICooldown();
+            showToast(`Переключено на ${GEMINI_MODEL_LABELS[GEMINI_FALLBACK_MODEL]}`);
+            if (shouldRetry) {
+                generateCardsWithAI();
+            }
+        }
+
+        function translateGeminiError(error, proxyUrl) {
+            const raw = String(error?.message || error || '');
+            const status = Number(error?.status || 0);
+            const lower = raw.toLowerCase();
+
+            // 503 / перегрузка очереди
+            if (status === 503 || /high demand|overloaded|unavailable|service unavailable|try again later/i.test(lower)) {
+                return {
+                    type: 'busy',
+                    shouldCooldown: true,
+                    title: 'Очередь нейросети сейчас заполнена',
+                    description: 'Бесплатные серверы Google временно перегружены. Не нажимайте кнопку несколько раз подряд — иначе сгорят дневные попытки. Подождите 10–15 секунд или переключитесь на лёгкую модель Flash-Lite.',
+                    raw
+                };
+            }
+
+            // 429 / лимиты (минутный или дневной)
+            if (status === 429 || /quota|resource_exhausted|rate limit|too many requests/i.test(lower)) {
+                const isMinuteLimit = /per minute|rpm|retry in \d+s/i.test(lower);
+                return {
+                    type: 'quota',
+                    shouldCooldown: true,
+                    title: isMinuteLimit ? 'Слишком частые запросы' : 'Дневной лимит этой модели исчерпан',
+                    description: isMinuteLimit
+                        ? 'Сработало минутное ограничение бесплатного тарифа. Подождите 15–20 секунд и попробуйте снова.'
+                        : 'Попытки для выбранной модели на сегодня закончились (обновляются раз в сутки). Переключитесь на Flash-Lite или добавьте карточки через «Быстрый импорт текста» в Редакторе.',
+                    raw
+                };
+            }
+
+            // Неверный ключ
+            if (status === 400 && /api key|api_key_invalid|invalid argument/i.test(lower)) {
+                return {
+                    type: 'key',
+                    shouldCooldown: false,
+                    title: 'Неверный API-ключ Google Gemini',
+                    description: 'Проверьте, что ключ скопирован полностью, без пробелов и лишних символов.',
+                    raw
+                };
+            }
+
+            // Блокировка по региону / правам
+            if (status === 403 || /location|region|country|permission_denied/i.test(lower)) {
+                return {
+                    type: 'region',
+                    shouldCooldown: false,
+                    title: 'Запрос заблокирован по региону или доступу',
+                    description: proxyUrl
+                        ? 'Проверьте, правильно ли работает ваш Cloudflare Worker и активен ли API-ключ.'
+                        : 'Прямые запросы к Google из РФ без VPN заблокированы. Укажите ссылку на Cloudflare Worker в настройках ключа.',
+                    raw
+                };
+            }
+
+            // Модель не найдена
+            if (status === 404 || /not found|is not supported/i.test(lower)) {
+                return {
+                    type: 'model',
+                    shouldCooldown: false,
+                    title: 'Выбранная модель временно недоступна',
+                    description: 'Переключитесь на другую модель в выпадающем списке и попробуйте снова.',
+                    raw
+                };
+            }
+
+            // Проблема с сетью / прокси
+            if (/failed to fetch|networkerror|network request failed|load failed|cors/i.test(lower)) {
+                return {
+                    type: 'network',
+                    shouldCooldown: false,
+                    title: 'Не удалось связаться с сервером',
+                    description: proxyUrl
+                        ? 'Проверьте интернет и ссылку на прокси Cloudflare Worker в настройках (она должна начинаться с https:// и заканчиваться на .workers.dev).'
+                        : 'Нет связи с сервером Google. Если вы в РФ без VPN — укажите прокси Cloudflare Worker в настройках ключа.',
+                    raw
+                };
+            }
+
+            // Ошибка формата или пустой ответ
+            if (/пустой ответ|некорректный формат|json|unexpected token/i.test(lower)) {
+                return {
+                    type: 'parse',
+                    shouldCooldown: false,
+                    title: 'Нейросеть вернула ответ в неверном формате',
+                    description: 'Попробуйте сформулировать тему короче или выбрать меньше карточек за один раз.',
+                    raw
+                };
+            }
+
+            return {
+                type: 'unknown',
+                shouldCooldown: false,
+                title: 'Не удалось создать карточки',
+                description: 'Проверьте интернет, настройки API-ключа или переключитесь на лёгкую модель Flash-Lite.',
+                raw
+            };
+        }
+
+        async function requestGeminiCards(apiKey, proxyUrl, modelName, payload) {
+            const apiUrl = buildGeminiEndpoint(apiKey, proxyUrl, modelName);
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json().catch(() => null);
+            if (!response.ok) {
+                const err = new Error(result?.error?.message || `HTTP ${response.status} ${response.statusText}`);
+                err.status = response.status;
+                throw err;
+            }
+
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) {
+                const err = new Error("Сервер вернул пустой ответ");
+                err.status = response.status;
+                throw err;
+            }
+
+            const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const generated = JSON.parse(cleanJson);
+            if (!Array.isArray(generated) || generated.length === 0) {
+                throw new Error("Некорректный формат списка карточек от ИИ");
+            }
+            return generated;
+        }
+
         async function generateCardsWithAI() {
+            if (aiCooldownSeconds > 0) {
+                showToast(`Подождите ещё ${aiCooldownSeconds} сек, чтобы не тратить лимит`);
+                return;
+            }
+
             const apiKey = getSavedApiKey();
             if (!apiKey) {
                 openApiKeyModal();
@@ -1578,6 +1912,8 @@
             const newDeckName = document.getElementById('ai-new-deck-name').value.trim();
             const newBlockName = document.getElementById('ai-new-block-name').value.trim();
             const count = parseInt(document.getElementById('ai-count-input').value, 10) || 5;
+            const selectedModel = getSavedModel();
+            const autoFallback = isAutoFallbackEnabled();
 
             if (!promptText) {
                 showToast("Напишите тему или вставьте текст");
@@ -1594,7 +1930,7 @@
             btn.classList.add('opacity-75', 'cursor-not-allowed');
             btnIcon.classList.add('hidden');
             btnSpinner.classList.remove('hidden');
-            btnText.textContent = "Создаём карточки...";
+            btnText.textContent = `Создаём (${GEMINI_MODEL_LABELS[selectedModel] || selectedModel})...`;
             statusBox.classList.add('hidden');
 
             const systemPrompt = `Ты — дружелюбный помощник для создания учебных флеш-карточек (формат: короткий понятный вопрос -> точный и простой ответ для запоминания).
@@ -1619,28 +1955,28 @@
                 }
             };
 
-            const apiUrl = buildGeminiEndpoint(apiKey, proxyUrl);
+            let usedModel = selectedModel;
+            let usedFallback = false;
+            let triggeredCooldown = false;
 
             try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+                let generated;
+                try {
+                    generated = await requestGeminiCards(apiKey, proxyUrl, selectedModel, payload);
+                } catch (firstErr) {
+                    const info = translateGeminiError(firstErr, proxyUrl);
+                    const canFallback = autoFallback
+                        && selectedModel !== GEMINI_FALLBACK_MODEL
+                        && (info.type === 'busy' || info.type === 'quota' || info.type === 'model');
 
-                const result = await response.json().catch(() => null);
-                if (!response.ok) {
-                    const serverErr = result?.error?.message || `HTTP ${response.status} ${response.statusText}`;
-                    throw new Error(serverErr);
-                }
+                    if (!canFallback) {
+                        throw firstErr;
+                    }
 
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error("Сервер вернул пустой ответ");
-
-                const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-                const generated = JSON.parse(cleanJson);
-                if (!Array.isArray(generated) || generated.length === 0) {
-                    throw new Error("Некорректный формат списка карточек от ИИ");
+                    btnText.textContent = "Очередь занята, пробуем Flash-Lite...";
+                    usedModel = GEMINI_FALLBACK_MODEL;
+                    usedFallback = true;
+                    generated = await requestGeminiCards(apiKey, proxyUrl, GEMINI_FALLBACK_MODEL, payload);
                 }
 
                 // Определяем или создаём целевую Колоду и Блок
@@ -1689,34 +2025,58 @@
                 saveAllToStorage();
                 renderAll();
 
+                const fallbackNote = usedFallback
+                    ? `<div class="text-xs opacity-85 mt-1">Основная модель была занята, карточки успешно создала резервная <b>${escapeHtml(GEMINI_MODEL_LABELS[usedModel])}</b>.</div>`
+                    : '';
+
                 statusBox.className = "rounded-2xl p-4 text-sm bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-3";
                 statusBox.innerHTML = `
-                    <span>Готово! Добавлено <b>${generated.length}</b> карточек в «${escapeHtml(targetDeck.name)} → ${escapeHtml(targetBlock.name)}».</span>
+                    <div>
+                        <span>Готово! Добавлено <b>${generated.length}</b> карточек в «${escapeHtml(targetDeck.name)} → ${escapeHtml(targetBlock.name)}».</span>
+                        ${fallbackNote}
+                    </div>
                     <button onclick="switchTab('study')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Начать учить</button>
                 `;
                 statusBox.classList.remove('hidden');
                 showToast(`Создано ${generated.length} карточек!`);
 
             } catch (error) {
-                const msg = error?.message || String(error);
-                const hint = !proxyUrl && /location|fetch|network/i.test(msg)
-                    ? "Если вы в РФ без VPN — укажите URL Cloudflare Worker в настройках ключа."
-                    : "Проверьте ключ, прокси или лимиты запроса.";
+                const info = translateGeminiError(error, proxyUrl);
+                if (info.shouldCooldown) {
+                    triggeredCooldown = true;
+                }
+
+                const canOfferLiteBtn = usedModel !== GEMINI_FALLBACK_MODEL && (info.type === 'busy' || info.type === 'quota' || info.type === 'model');
+                const liteActionBtn = canOfferLiteBtn
+                    ? `<button onclick="switchToLiteAndRetry(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Переключить на Flash-Lite и повторить</button>`
+                    : '';
+
+                const keyActionBtn = (info.type === 'key' || info.type === 'region' || info.type === 'network')
+                    ? `<button onclick="openApiKeyModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Проверить ключ и прокси</button>`
+                    : '';
+
+                const detailsBlock = info.raw
+                    ? `<details class="text-[11px] opacity-80 pt-0.5"><summary class="cursor-pointer select-none font-semibold">Технические детали</summary><div class="mt-1.5 font-mono bg-rose-100/70 dark:bg-rose-900/40 p-2 rounded-xl break-words">${escapeHtml(info.raw)}</div></details>`
+                    : '';
 
                 statusBox.className = "rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 space-y-2.5";
                 statusBox.innerHTML = `
-                    <div class="font-bold">Ошибка генерации:</div>
-                    <div class="text-xs font-mono bg-rose-100/70 dark:bg-rose-900/40 p-2.5 rounded-xl break-words">${escapeHtml(msg)}</div>
-                    <div class="text-xs opacity-90">${escapeHtml(hint)}</div>
-                    <button onclick="openApiKeyModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Проверить ключ и прокси</button>
+                    <div class="font-bold">${escapeHtml(info.title)}</div>
+                    <div class="text-xs leading-relaxed">${escapeHtml(info.description)}</div>
+                    ${(liteActionBtn || keyActionBtn) ? `<div class="flex flex-wrap gap-2 pt-0.5">${liteActionBtn}${keyActionBtn}</div>` : ''}
+                    ${detailsBlock}
                 `;
                 statusBox.classList.remove('hidden');
             } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-75', 'cursor-not-allowed');
                 btnIcon.classList.remove('hidden');
                 btnSpinner.classList.add('hidden');
-                btnText.textContent = "Создать карточки";
+                if (triggeredCooldown) {
+                    startAICooldown(12);
+                } else {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    btnText.textContent = "Создать карточки";
+                }
             }
         }
 
@@ -2153,6 +2513,82 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
+        }
+
+        // ==================== ОБРАТНАЯ СВЯЗЬ ====================
+        let selectedFeedbackTopic = 'Идея для приложения';
+
+        function openFeedbackModal() {
+            selectFeedbackTopic(selectedFeedbackTopic);
+            updateFeedbackMailto();
+            document.getElementById('modal-feedback').classList.remove('hidden');
+        }
+
+        function selectFeedbackTopic(topic) {
+            selectedFeedbackTopic = topic;
+            document.querySelectorAll('.feedback-topic-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-topic') === topic;
+                if (isSelected) {
+                    btn.className = "feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-all flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-500 text-indigo-700 dark:text-indigo-300 shadow-sm";
+                } else {
+                    btn.className = "feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-all flex items-center gap-2 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700";
+                }
+            });
+            updateFeedbackMailto();
+        }
+
+        function updateFeedbackMailto() {
+            const msg = (document.getElementById('feedback-message-input')?.value || '').trim();
+            const subject = `[Умные карточки v${APP_VERSION}] ${selectedFeedbackTopic}`;
+            const bodyParts = [];
+            if (msg) {
+                bodyParts.push(msg);
+            } else {
+                bodyParts.push("Здравствуйте!");
+            }
+            bodyParts.push("");
+            bodyParts.push("---");
+            bodyParts.push(`Версия приложения: ${APP_VERSION}`);
+            bodyParts.push(`Колод: ${appData.decks.length} • Карточек: ${appData.cards.length}`);
+
+            const body = bodyParts.join("\n");
+            const mailtoUrl = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            const link = document.getElementById('feedback-mailto-btn');
+            if (link) {
+                link.setAttribute('href', mailtoUrl);
+            }
+        }
+
+        function handleFeedbackMailClick() {
+            showToast(`Открываем почту для ${FEEDBACK_EMAIL}...`);
+            setTimeout(() => closeModal('modal-feedback'), 300);
+        }
+
+        function copyFeedbackEmail() {
+            const finishSuccess = () => showToast(`Почта скопирована: ${FEEDBACK_EMAIL}`);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(FEEDBACK_EMAIL).then(finishSuccess).catch(() => {
+                    fallbackCopyText(FEEDBACK_EMAIL, finishSuccess);
+                });
+            } else {
+                fallbackCopyText(FEEDBACK_EMAIL, finishSuccess);
+            }
+        }
+
+        function fallbackCopyText(text, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (onSuccess) onSuccess();
+            } catch (e) {
+                showToast(`Напишите на: ${FEEDBACK_EMAIL}`);
+            }
+            document.body.removeChild(ta);
         }
     </script>
 </body>
