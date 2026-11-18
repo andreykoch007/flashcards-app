@@ -45,6 +45,34 @@
             transform: rotateY(180deg);
             -webkit-transform: rotateY(180deg);
         }
+        /* Анимация прилёта следующей карточки справа (наслоение поверх предыдущей) */
+        @keyframes cardFlyInRight {
+            0% {
+                opacity: 1;
+                transform: translate3d(105%, 0, 0) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        @-webkit-keyframes cardFlyInRight {
+            0% {
+                opacity: 1;
+                -webkit-transform: translate3d(105%, 0, 0) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                -webkit-transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+        .card-fly-in-right {
+            animation: cardFlyInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-animation: cardFlyInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html, body {
+            overflow-x: hidden;
+        }
         /* Плавный тактильный отклик кнопок без серой вспышки на iOS */
         button, [onclick] {
             -webkit-tap-highlight-color: transparent;
@@ -76,7 +104,7 @@
                 <div class="truncate">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-base font-bold leading-tight truncate">Умные карточки</h1>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">v1.2.1</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">v1.2.2</span>
                     </div>
                     <p id="header-stats" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">Колод: 0 • Карточек: 0</p>
                 </div>
@@ -244,11 +272,13 @@
 
                 <!-- 3D Флеш-карточка -->
                 <div class="flex-1 flex flex-col justify-center min-h-[290px] sm:min-h-[340px]">
-                    <div class="perspective-1000 w-full h-full min-h-[290px] sm:min-h-[340px] cursor-pointer select-none" onclick="flipCard()">
-                        <div id="card-3d-inner" class="relative w-full h-full min-h-[290px] sm:min-h-[340px] transition-transform duration-500 transform-style-3d">
-                            
-                            <!-- ЛИЦЕВАЯ СТОРОНА (ВОПРОС) -->
-                            <div class="absolute inset-0 backface-hidden card-face-front bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-lg shadow-slate-200/50 dark:shadow-none border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <div id="card-stack-stage" class="relative w-full h-full min-h-[290px] sm:min-h-[340px]">
+                        <div id="card-prev-ghost" class="absolute inset-0 pointer-events-none" style="z-index: 1;"></div>
+                        <div id="card-motion-wrap" class="relative perspective-1000 w-full h-full min-h-[290px] sm:min-h-[340px] cursor-pointer select-none" style="z-index: 2;" onclick="flipCard()">
+                            <div id="card-3d-inner" class="relative w-full h-full min-h-[290px] sm:min-h-[340px] transition-transform duration-500 transform-style-3d">
+                                
+                                <!-- ЛИЦЕВАЯ СТОРОНА (ВОПРОС) -->
+                                <div id="card-face-front" class="absolute inset-0 backface-hidden card-face-front bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-lg shadow-slate-200/50 dark:shadow-none border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
                                 <div class="flex items-center justify-between gap-2">
                                     <span id="card-front-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-300 truncate max-w-[80%]">
                                         Блок
@@ -272,7 +302,7 @@
                             </div>
 
                             <!-- ОБОРОТНАЯ СТОРОНА (ОТВЕТ) -->
-                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/40 rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-indigo-200 dark:border-indigo-800/60 flex flex-col justify-between">
+                            <div id="card-face-back" class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-50 to-white dark:from-slate-900 dark:to-indigo-950/40 rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-indigo-200 dark:border-indigo-800/60 flex flex-col justify-between">
                                 <div class="flex items-center justify-between">
                                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Ответ</span>
                                     <button onclick="event.stopPropagation(); openEditCurrentStudyCard();" class="p-2 -mr-2 -mt-2 rounded-full text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors" title="Редактировать карточку">
@@ -291,6 +321,7 @@
                                 </div>
                             </div>
 
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -757,7 +788,7 @@
                     </div>
                     <div class="min-w-0">
                         <h3 class="text-lg font-bold leading-tight">Обратная связь</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Умные карточки • Версия 1.2.1</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Умные карточки • Версия 1.2.2</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modal-feedback')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" aria-label="Закрыть">
@@ -830,7 +861,7 @@
 
     <script>
         // Версия приложения и почта для обратной связи
-        const APP_VERSION    = '1.2.1';
+        const APP_VERSION    = '1.2.2';
         const FEEDBACK_EMAIL = 'kocheshkov_ad@bk.ru';
 
         // Ключи постоянной памяти в браузере (localStorage)
@@ -1567,30 +1598,105 @@
             document.getElementById('study-progress-bar').style.width = `${pct}%`;
         }
 
+        let cardGhostTimer = null;
+
+        function clearCardGhost() {
+            if (cardGhostTimer) {
+                clearTimeout(cardGhostTimer);
+                cardGhostTimer = null;
+            }
+            const ghost = document.getElementById('card-prev-ghost');
+            if (ghost) {
+                ghost.innerHTML = '';
+                ghost.style.transition = 'none';
+                ghost.style.transform = '';
+                ghost.style.opacity = '';
+            }
+        }
+
+        function capturePreviousCardGhost() {
+            const ghost = document.getElementById('card-prev-ghost');
+            if (!ghost) return;
+            const list = getFilteredStudyCards();
+            if (list.length === 0) {
+                clearCardGhost();
+                return;
+            }
+
+            const visibleFace = isCardFlipped
+                ? document.getElementById('card-face-back')
+                : document.getElementById('card-face-front');
+            if (!visibleFace) return;
+
+            if (cardGhostTimer) {
+                clearTimeout(cardGhostTimer);
+                cardGhostTimer = null;
+            }
+
+            const clone = visibleFace.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            clone.classList.remove('rotate-y-180', 'backface-hidden', 'card-face-front');
+            clone.style.transform = 'none';
+            clone.style.webkitTransform = 'none';
+
+            ghost.style.transition = 'none';
+            ghost.style.transform = 'scale(1)';
+            ghost.style.opacity = '1';
+            ghost.innerHTML = '';
+            ghost.appendChild(clone);
+
+            void ghost.offsetWidth;
+            requestAnimationFrame(() => {
+                ghost.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+                ghost.style.transform = 'scale(0.96)';
+                ghost.style.opacity = '0.78';
+            });
+
+            cardGhostTimer = setTimeout(() => {
+                clearCardGhost();
+            }, 300);
+        }
+
+        function animateStudyCardEnter() {
+            const wrap = document.getElementById('card-motion-wrap');
+            if (!wrap) return;
+            wrap.classList.remove('card-fly-in-right');
+            void wrap.offsetWidth;
+            wrap.classList.add('card-fly-in-right');
+        }
+
         function onStudyDeckChange() {
+            capturePreviousCardGhost();
             uiState.studyDeckId = document.getElementById('study-deck-select').value;
             uiState.studyBlockId = 'all';
             uiState.studyIndex = 0;
             saveAllToStorage();
             renderStudyTab();
+            animateStudyCardEnter();
         }
 
         function onStudyBlockChange() {
+            capturePreviousCardGhost();
             uiState.studyBlockId = document.getElementById('study-block-select').value;
             uiState.studyIndex = 0;
             saveAllToStorage();
             renderStudyTab();
+            animateStudyCardEnter();
         }
 
         function toggleStudyHardFilter() {
+            capturePreviousCardGhost();
             uiState.studyOnlyHard = !uiState.studyOnlyHard;
             uiState.studyIndex = 0;
             saveAllToStorage();
             renderStudyTab();
+            animateStudyCardEnter();
         }
 
         function flipCard() {
             if (getFilteredStudyCards().length === 0) return;
+            clearCardGhost();
             const inner = document.getElementById('card-3d-inner');
             inner.style.transition = '';
             isCardFlipped = !isCardFlipped;
@@ -1601,17 +1707,21 @@
         function nextCard() {
             const list = getFilteredStudyCards();
             if (list.length === 0) return;
+            capturePreviousCardGhost();
             uiState.studyIndex = (uiState.studyIndex + 1) % list.length;
             saveAllToStorage();
             renderStudyTab();
+            animateStudyCardEnter();
         }
 
         function prevCard() {
             const list = getFilteredStudyCards();
             if (list.length === 0) return;
+            capturePreviousCardGhost();
             uiState.studyIndex = (uiState.studyIndex - 1 + list.length) % list.length;
             saveAllToStorage();
             renderStudyTab();
+            animateStudyCardEnter();
         }
 
         function toggleCurrentHard() {
@@ -1639,10 +1749,12 @@
             if (list.length === 0) return;
             const card = list[uiState.studyIndex];
             if (uiState.studyOnlyHard && card.isHard) {
+                capturePreviousCardGhost();
                 card.isHard = false;
                 saveAllToStorage();
                 showToast("Усвоено! Убрано из сложных");
                 renderStudyTab();
+                animateStudyCardEnter();
                 return;
             }
             showToast("Отлично! Следующая");
@@ -1650,6 +1762,7 @@
         }
 
         function shuffleStudyCards() {
+            capturePreviousCardGhost();
             for (let i = appData.cards.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [appData.cards[i], appData.cards[j]] = [appData.cards[j], appData.cards[i]];
@@ -1657,6 +1770,7 @@
             uiState.studyIndex = 0;
             saveAllToStorage();
             renderStudyTab();
+            animateStudyCardEnter();
             showToast("Карточки перемешаны");
         }
 
