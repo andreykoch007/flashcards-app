@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Умные карточки • Колоды, блоки и обучение</title>
+    
+    <!-- PWA мета-теги и манифест для установки на Android / iOS -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Умные карточки">
+    <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/192/brain.png">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,14 +75,26 @@
                 </div>
             </div>
 
-            <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" aria-label="Сменить тему оформления">
-                <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Кнопка API-ключа -->
+                <button onclick="openApiKeyModal()" id="header-api-btn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1.5 text-xs font-semibold" title="Настроить API-ключ для ИИ">
+                    <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    <span>API-ключ</span>
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                </button>
+
+                <!-- Кнопка смены темы -->
+                <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" aria-label="Сменить тему оформления">
+                    <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
         </div>
 
         <!-- 5 вкладок навигации -->
@@ -296,16 +317,33 @@
         <!-- ==================== ВКЛАДКА 3: ГЕНЕРАТОР ИИ ==================== -->
         <section id="tab-ai" class="hidden space-y-5">
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
-                <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold">Умный генератор карточек</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                                Напишите любую тему (например: «Планеты Солнечной системы» или «Английские слова про еду») — карточки сами создадутся и сохранятся в выбранный блок!
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold">Умный генератор карточек</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                            Напишите любую тему (например: «Планеты Солнечной системы» или «Английские слова про еду») — карточки сами создадутся и сохранятся в выбранный блок!
+                </div>
+
+                <!-- Плашка статуса API ключа -->
+                <div id="ai-key-banner" class="rounded-2xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                        <p id="ai-key-banner-text" class="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
+                            Требуется бесплатный API-ключ Google Gemini
                         </p>
                     </div>
+                    <button onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 transition-colors">
+                        Настроить
+                    </button>
                 </div>
 
                 <div class="space-y-4">
@@ -399,15 +437,23 @@
             <!-- Рабочий экран редактора -->
             <div id="editor-active-state" class="space-y-4">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3.5">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 class="text-lg font-bold">Редактор карточек</h2>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Выберите колоду и блок для управления</p>
                         </div>
-                        <button onclick="openCardModal('add')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                            <span>Карточка</span>
-                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <!-- Кнопка массового импорта текста -->
+                            <button onclick="openMassImportModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                <span>Импорт текста</span>
+                            </button>
+
+                            <button onclick="openCardModal('add')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                <span>Карточка</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -469,6 +515,88 @@
         </section>
 
     </main>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: НАСТРОЙКА API-КЛЮЧА GEMINI ==================== -->
+    <div id="modal-api-key" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold">Бесплатный API-ключ</h3>
+                </div>
+                <button onclick="closeModal('modal-api-key')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-950/80 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                <p class="font-semibold text-slate-900 dark:text-white">Как подключить нейросеть за 2 шага:</p>
+                <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                    <li>
+                        Перейдите в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-500">Google AI Studio</a> и нажмите <b>«Create API key»</b> (это бесплатно).
+                    </li>
+                    <li>
+                        Скопируйте полученный ключ и вставьте его в поле ниже. Ключ сохранится только в памяти вашего устройства.
+                    </li>
+                </ol>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Ваш ключ Google Gemini</label>
+                <input type="password" id="api-key-modal-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="AIzaSy...">
+            </div>
+
+            <div class="flex items-center justify-between gap-2.5 pt-2">
+                <button onclick="clearApiKey()" id="btn-clear-api-key" class="px-3.5 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs sm:text-sm transition-colors hidden">
+                    Удалить ключ
+                </button>
+                <div class="flex items-center gap-2.5 ml-auto">
+                    <button onclick="closeModal('modal-api-key')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Отмена</button>
+                    <button onclick="saveApiKeyModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: МАССОВЫЙ ИМПОРТ ТЕКСТА ==================== -->
+    <div id="modal-mass-import" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold">Быстрый импорт текста</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Работает без интернета • По одной карточке на строку</p>
+                </div>
+                <button onclick="closeModal('modal-mass-import')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Колода</label>
+                    <select id="mass-import-deck" onchange="onMassImportDeckChange()" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Блок</label>
+                    <select id="mass-import-block" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Список вопросов и ответов</label>
+                <textarea id="mass-import-textarea" rows="6" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Формат: Вопрос - Ответ или Вопрос : Ответ&#10;&#10;Пример:&#10;Столица Франции - Париж&#10;Самая большая планета : Юпитер&#10;7 × 8 = 56"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-1">
+                <button onclick="closeModal('modal-mass-import')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Отмена</button>
+                <button onclick="executeMassImport()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20">Добавить карточки</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== МОДАЛЬНОЕ ОКНО: КОЛОДА (СОЗДАНИЕ / ПЕРЕИМЕНОВАНИЕ) ==================== -->
     <div id="modal-deck" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -577,9 +705,10 @@
 
     <script>
         // Ключи постоянной памяти в браузере (localStorage)
-        const STORAGE_KEY_DATA = 'kids_smart_flashcards_hierarchy_v1';
-        const STORAGE_KEY_UI   = 'kids_smart_flashcards_ui_state_v1';
-        const STORAGE_KEY_THEME = 'kids_smart_flashcards_theme_v1';
+        const STORAGE_KEY_DATA    = 'kids_smart_flashcards_hierarchy_v1';
+        const STORAGE_KEY_UI      = 'kids_smart_flashcards_ui_state_v1';
+        const STORAGE_KEY_THEME   = 'kids_smart_flashcards_theme_v1';
+        const STORAGE_KEY_API_KEY = 'gemini_api_key';
 
         /*
          * Структура данных appData:
@@ -603,7 +732,7 @@
             cards: []
         };
 
-        // Состояние интерфейса (сохраняется в localStorage, чтобы при перезаходе всё оставалось как было)
+        // Состояние интерфейса
         let uiState = {
             activeTab: 'decks',
             studyDeckId: '',
@@ -626,6 +755,7 @@
             loadTheme();
             loadAllFromStorage();
             validateStateIntegrity();
+            updateApiKeyUIStatus();
             renderAll();
             switchTab(uiState.activeTab || (appData.decks.length === 0 ? 'decks' : 'study'), false);
         };
@@ -716,11 +846,70 @@
         function renderAll() {
             validateStateIntegrity();
             updateTopStats();
+            updateApiKeyUIStatus();
             renderDecksTab();
             renderStudyTab();
             renderAITabSelectors();
             renderEditorTab();
             renderShareTab();
+        }
+
+        // ==================== УПРАВЛЕНИЕ API-КЛЮЧОМ GEMINI ====================
+        function getSavedApiKey() {
+            return (localStorage.getItem(STORAGE_KEY_API_KEY) || '').trim();
+        }
+
+        function updateApiKeyUIStatus() {
+            const hasKey = Boolean(getSavedApiKey());
+            const dot = document.getElementById('api-status-dot');
+            const banner = document.getElementById('ai-key-banner');
+            const bannerText = document.getElementById('ai-key-banner-text');
+
+            if (hasKey) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                banner.className = "rounded-2xl p-3.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-between gap-3";
+                bannerText.textContent = "API-ключ Gemini подключён и готов к работе";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                banner.className = "rounded-2xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3";
+                bannerText.textContent = "Требуется бесплатный API-ключ Google Gemini";
+            }
+        }
+
+        function openApiKeyModal() {
+            const existing = getSavedApiKey();
+            const input = document.getElementById('api-key-modal-input');
+            const clearBtn = document.getElementById('btn-clear-api-key');
+
+            input.value = existing;
+            if (existing) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            document.getElementById('modal-api-key').classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function saveApiKeyModal() {
+            const val = document.getElementById('api-key-modal-input').value.trim();
+            if (!val) {
+                showToast("Вставьте API-ключ Google Gemini");
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_API_KEY, val);
+            updateApiKeyUIStatus();
+            closeModal('modal-api-key');
+            showToast("API-ключ сохранён!");
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem(STORAGE_KEY_API_KEY);
+            document.getElementById('api-key-modal-input').value = '';
+            updateApiKeyUIStatus();
+            closeModal('modal-api-key');
+            showToast("API-ключ удалён");
         }
 
         // ==================== НАВИГАЦИЯ ПО ВКЛАДКАМ ====================
@@ -1274,6 +1463,13 @@
         }
 
         async function generateCardsWithAI() {
+            // 1. Проверяем наличие API-ключа в localStorage
+            const apiKey = getSavedApiKey();
+            if (!apiKey) {
+                openApiKeyModal();
+                return;
+            }
+
             const promptText = document.getElementById('ai-prompt-input').value.trim();
             const deckSel = document.getElementById('ai-deck-select').value;
             const blockSel = document.getElementById('ai-block-select').value;
@@ -1321,8 +1517,7 @@
                 }
             };
 
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
             try {
                 const response = await fetchWithRetry(apiUrl, {
@@ -1395,8 +1590,11 @@
                 showToast(`Создано ${generated.length} карточек!`);
 
             } catch (error) {
-                statusBox.className = "rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200";
-                statusBox.textContent = "Не удалось сгенерировать карточки. Проверьте интернет и попробуйте ещё раз.";
+                statusBox.className = "rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex flex-wrap items-center justify-between gap-2";
+                statusBox.innerHTML = `
+                    <span>Не удалось сгенерировать карточки. Проверьте интернет, лимиты или правильность API-ключа.</span>
+                    <button onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0">Проверить ключ</button>
+                `;
                 statusBox.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
@@ -1474,7 +1672,7 @@
             });
 
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">В этом разделе пока нет карточек. Нажмите «+ Карточка», чтобы добавить.</div>`;
+                listEl.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">В этом разделе пока нет карточек. Нажмите «+ Карточка» или «Импорт текста».</div>`;
                 return;
             }
 
@@ -1500,6 +1698,95 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        // Модальное окно Массового импорта текста
+        function openMassImportModal() {
+            if (appData.decks.length === 0) {
+                showToast("Сначала создайте колоду");
+                openDeckModal('add');
+                return;
+            }
+
+            const deckSelect = document.getElementById('mass-import-deck');
+            deckSelect.innerHTML = appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            deckSelect.value = uiState.editorDeckId || appData.decks[0].id;
+
+            onMassImportDeckChange();
+            document.getElementById('mass-import-textarea').value = '';
+            document.getElementById('modal-mass-import').classList.remove('hidden');
+            setTimeout(() => document.getElementById('mass-import-textarea').focus(), 50);
+        }
+
+        function onMassImportDeckChange() {
+            const deckId = document.getElementById('mass-import-deck').value;
+            const deck = appData.decks.find(d => d.id === deckId);
+            const blockSelect = document.getElementById('mass-import-block');
+            if (!deck) return;
+
+            if (deck.blocks.length === 0) {
+                deck.blocks.push({ id: uid('blk'), name: "Блок 1" });
+                saveAllToStorage();
+            }
+
+            blockSelect.innerHTML = deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+            if (uiState.editorBlockId !== 'all' && deck.blocks.some(b => b.id === uiState.editorBlockId)) {
+                blockSelect.value = uiState.editorBlockId;
+            }
+        }
+
+        function executeMassImport() {
+            const deckId = document.getElementById('mass-import-deck').value;
+            const blockId = document.getElementById('mass-import-block').value;
+            const rawText = document.getElementById('mass-import-textarea').value.trim();
+
+            if (!rawText) {
+                showToast("Вставьте текст со списком карточек");
+                return;
+            }
+
+            const lines = rawText.split(/\r?\n/);
+            let addedCount = 0;
+
+            // Обрабатываем строки в обратном порядке, чтобы при unshift сохранить исходный порядок
+            const validPairs = [];
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) return;
+
+                // Разделяем по первому вхождению " - ", " – ", " — ", "-" или ":"
+                const match = trimmed.match(/^(.*?)\s*(?:[-–—]|:)\s*(.+)$/);
+                if (match && match[1].trim() && match[2].trim()) {
+                    validPairs.push({
+                        q: match[1].trim(),
+                        a: match[2].trim()
+                    });
+                }
+            });
+
+            if (validPairs.length === 0) {
+                showToast("Не найдено строк формата «Вопрос - Ответ»");
+                return;
+            }
+
+            for (let i = validPairs.length - 1; i >= 0; i--) {
+                appData.cards.unshift({
+                    id: uid('crd'),
+                    deckId,
+                    blockId,
+                    question: validPairs[i].q,
+                    answer: validPairs[i].a,
+                    isHard: false
+                });
+                addedCount++;
+            }
+
+            uiState.editorDeckId = deckId;
+            uiState.editorBlockId = blockId;
+            saveAllToStorage();
+            closeModal('modal-mass-import');
+            renderAll();
+            showToast(`Импортировано карточек: ${addedCount}`);
         }
 
         // Модальное окно Карточки
