@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Умные карточки • Колоды, блоки и обучение</title>
-    
+
     <!-- PWA мета-теги и манифест для установки на Android / iOS -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4f46e5">
@@ -76,12 +76,12 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <!-- Кнопка API-ключа -->
-                <button onclick="openApiKeyModal()" id="header-api-btn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1.5 text-xs font-semibold" title="Настроить API-ключ для ИИ">
+                <!-- Кнопка настройки API-ключа и прокси -->
+                <button onclick="openApiKeyModal()" id="header-api-btn" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1.5 text-xs font-semibold" title="Настроить API-ключ Gemini и прокси Cloudflare">
                     <svg class="w-4 h-4 text-indigo-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                     </svg>
-                    <span>API-ключ</span>
+                    <span id="api-header-label">API-ключ</span>
                     <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                 </button>
 
@@ -317,21 +317,19 @@
         <!-- ==================== ВКЛАДКА 3: ГЕНЕРАТОР ИИ ==================== -->
         <section id="tab-ai" class="hidden space-y-5">
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-800 space-y-5">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                        </div>
-                        <div>
-                            <h2 class="text-lg font-bold">Умный генератор карточек</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                                Напишите любую тему (например: «Планеты Солнечной системы» или «Английские слова про еду») — карточки сами создадутся и сохранятся в выбранный блок!
-                            </p>
-                        </div>
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold">Умный генератор карточек</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                            Напишите любую тему (например: «Планеты Солнечной системы» или «Английские слова про еду») — карточки сами создадутся и сохранятся в выбранный блок!
+                        </p>
                     </div>
                 </div>
 
-                <!-- Плашка статуса API ключа -->
+                <!-- Плашка статуса подключения API / Прокси -->
                 <div id="ai-key-banner" class="rounded-2xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -399,10 +397,11 @@
                     </div>
                 </div>
 
+                <!-- Блок результата или точной диагностики ошибки -->
                 <div id="ai-status-box" class="hidden rounded-2xl p-4 text-sm"></div>
             </div>
 
-            <!-- Быстрые детские/школьные примеры -->
+            <!-- Быстрые примеры тем -->
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Примеры тем (нажмите, чтобы подставить):</h3>
                 <div class="flex flex-wrap gap-2">
@@ -443,7 +442,7 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">Выберите колоду и блок для управления</p>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <!-- Кнопка массового импорта текста -->
+                            <!-- Кнопка массового импорта текста (работает оффлайн) -->
                             <button onclick="openMassImportModal()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-all flex items-center gap-1.5">
                                 <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                                 <span>Импорт текста</span>
@@ -516,47 +515,68 @@
 
     </main>
 
-    <!-- ==================== МОДАЛЬНОЕ ОКНО: НАСТРОЙКА API-КЛЮЧА GEMINI ==================== -->
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: НАСТРОЙКА API-КЛЮЧА GEMINI И ПРОКСИ CLOUDFLARE ==================== -->
     <div id="modal-api-key" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                         </svg>
                     </div>
-                    <h3 class="text-lg font-bold">Бесплатный API-ключ</h3>
+                    <div>
+                        <h3 class="text-lg font-bold leading-tight">Настройка ИИ (Gemini)</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Ключ и прокси сохраняются только на устройстве</p>
+                    </div>
                 </div>
                 <button onclick="closeModal('modal-api-key')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <div class="bg-slate-50 dark:bg-slate-950/80 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                <p class="font-semibold text-slate-900 dark:text-white">Как подключить нейросеть за 2 шага:</p>
-                <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+            <!-- Инструкция -->
+            <div class="bg-slate-50 dark:bg-slate-950/80 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <p class="font-semibold text-slate-900 dark:text-white">Как подключить бесплатно:</p>
+                <ol class="list-decimal list-inside space-y-1 leading-relaxed">
                     <li>
-                        Перейдите в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-500">Google AI Studio</a> и нажмите <b>«Create API key»</b> (это бесплатно).
+                        Создайте бесплатный ключ в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 font-bold underline hover:text-indigo-500">Google AI Studio</a> и вставьте в первое поле.
                     </li>
                     <li>
-                        Скопируйте полученный ключ и вставьте его в поле ниже. Ключ сохранится только в памяти вашего устройства.
+                        Для работы в РФ <b>без VPN</b> вставьте во второе поле ссылку на ваш <b>Cloudflare Worker</b> (если используете VPN — оставьте второе поле пустым).
                     </li>
                 </ol>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Ваш ключ Google Gemini</label>
-                <input type="password" id="api-key-modal-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="AIzaSy...">
+            <div class="space-y-3.5">
+                <!-- Поле 1: API-ключ Google Gemini -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">1. API-ключ Google Gemini *</label>
+                    <input type="password" id="api-key-modal-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="AIzaSy...">
+                </div>
+
+                <!-- Поле 2: URL прокси Cloudflare Worker -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">2. URL прокси Cloudflare Worker (необязательно)</label>
+                    <input type="url" id="cf-proxy-modal-input" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="https://my-proxy.username.workers.dev">
+                    <p class="text-[11px] text-slate-400 mt-1">Если заполнено, запросы пойдут через ваш Worker вместо прямого адреса Google.</p>
+                </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2.5 pt-2">
-                <button onclick="clearApiKey()" id="btn-clear-api-key" class="px-3.5 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs sm:text-sm transition-colors hidden">
-                    Удалить ключ
+            <!-- Статус проверки соединения внутри модального окна -->
+            <div id="api-test-status" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button onclick="clearApiSettings()" id="btn-clear-api-key" class="px-3 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold text-xs transition-colors hidden">
+                    Очистить
                 </button>
-                <div class="flex items-center gap-2.5 ml-auto">
-                    <button onclick="closeModal('modal-api-key')" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm">Отмена</button>
-                    <button onclick="saveApiKeyModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20">Сохранить</button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="testApiConnection()" id="btn-test-api" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-colors">
+                        Проверить связь
+                    </button>
+                    <button onclick="saveApiSettingsModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-500/20">
+                        Сохранить
+                    </button>
                 </div>
             </div>
         </div>
@@ -705,34 +725,20 @@
 
     <script>
         // Ключи постоянной памяти в браузере (localStorage)
-        const STORAGE_KEY_DATA    = 'kids_smart_flashcards_hierarchy_v1';
-        const STORAGE_KEY_UI      = 'kids_smart_flashcards_ui_state_v1';
-        const STORAGE_KEY_THEME   = 'kids_smart_flashcards_theme_v1';
-        const STORAGE_KEY_API_KEY = 'gemini_api_key';
+        const STORAGE_KEY_DATA      = 'kids_smart_flashcards_hierarchy_v1';
+        const STORAGE_KEY_UI        = 'kids_smart_flashcards_ui_state_v1';
+        const STORAGE_KEY_THEME     = 'kids_smart_flashcards_theme_v1';
+        const STORAGE_KEY_API_KEY   = 'gemini_api_key';
+        const STORAGE_KEY_PROXY_URL = 'gemini_cf_proxy_url';
 
-        /*
-         * Структура данных appData:
-         * {
-         *   decks: [
-         *     {
-         *       id: "deck_1",
-         *       name: "Животные леса",
-         *       blocks: [
-         *         { id: "blk_1", name: "Кто где живёт" }
-         *       ]
-         *     }
-         *   ],
-         *   cards: [
-         *     { id: "crd_1", deckId: "deck_1", blockId: "blk_1", question: "...", answer: "...", isHard: false }
-         *   ]
-         * }
-         */
+        // Актуальная стабильная модель Gemini
+        const GEMINI_MODEL = 'gemini-2.5-flash';
+
         let appData = {
             decks: [],
             cards: []
         };
 
-        // Состояние интерфейса
         let uiState = {
             activeTab: 'decks',
             studyDeckId: '',
@@ -745,7 +751,6 @@
 
         let isCardFlipped = false;
 
-        // Генератор уникальных ID
         function uid(prefix) {
             return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         }
@@ -806,7 +811,6 @@
             updateTopStats();
         }
 
-        // Проверка целостности выбранных ID
         function validateStateIntegrity() {
             if (appData.decks.length === 0) {
                 uiState.studyDeckId = '';
@@ -854,62 +858,161 @@
             renderShareTab();
         }
 
-        // ==================== УПРАВЛЕНИЕ API-КЛЮЧОМ GEMINI ====================
+        // ==================== УПРАВЛЕНИЕ API-КЛЮЧОМ И ПРОКСИ CLOUDFLARE ====================
         function getSavedApiKey() {
             return (localStorage.getItem(STORAGE_KEY_API_KEY) || '').trim();
         }
 
+        function getSavedProxyUrl() {
+            let url = (localStorage.getItem(STORAGE_KEY_PROXY_URL) || '').trim();
+            // Убираем завершающий слэш, если пользователь ввёл его
+            return url.replace(/\/+$/, '');
+        }
+
+        function buildGeminiEndpoint(apiKey, proxyUrl) {
+            const path = `/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            if (proxyUrl) {
+                return `${proxyUrl}${path}`;
+            }
+            return `https://generativelanguage.googleapis.com${path}`;
+        }
+
         function updateApiKeyUIStatus() {
             const hasKey = Boolean(getSavedApiKey());
+            const hasProxy = Boolean(getSavedProxyUrl());
             const dot = document.getElementById('api-status-dot');
+            const headerLabel = document.getElementById('api-header-label');
             const banner = document.getElementById('ai-key-banner');
             const bannerText = document.getElementById('ai-key-banner-text');
 
             if (hasKey) {
                 dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                headerLabel.textContent = hasProxy ? "API + CFW" : "API-ключ";
                 banner.className = "rounded-2xl p-3.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-between gap-3";
-                bannerText.textContent = "API-ключ Gemini подключён и готов к работе";
+                bannerText.textContent = hasProxy
+                    ? "Ключ Gemini подключён (через прокси Cloudflare)"
+                    : "Ключ Gemini подключён (прямое соединение)";
             } else {
                 dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                headerLabel.textContent = "API-ключ";
                 banner.className = "rounded-2xl p-3.5 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center justify-between gap-3";
                 bannerText.textContent = "Требуется бесплатный API-ключ Google Gemini";
             }
         }
 
         function openApiKeyModal() {
-            const existing = getSavedApiKey();
-            const input = document.getElementById('api-key-modal-input');
+            const existingKey = getSavedApiKey();
+            const existingProxy = getSavedProxyUrl();
+            const keyInput = document.getElementById('api-key-modal-input');
+            const proxyInput = document.getElementById('cf-proxy-modal-input');
             const clearBtn = document.getElementById('btn-clear-api-key');
+            const testBox = document.getElementById('api-test-status');
 
-            input.value = existing;
-            if (existing) {
+            keyInput.value = existingKey;
+            proxyInput.value = existingProxy;
+            testBox.classList.add('hidden');
+
+            if (existingKey || existingProxy) {
                 clearBtn.classList.remove('hidden');
             } else {
                 clearBtn.classList.add('hidden');
             }
 
             document.getElementById('modal-api-key').classList.remove('hidden');
-            setTimeout(() => input.focus(), 50);
+            setTimeout(() => keyInput.focus(), 50);
         }
 
-        function saveApiKeyModal() {
-            const val = document.getElementById('api-key-modal-input').value.trim();
-            if (!val) {
-                showToast("Вставьте API-ключ Google Gemini");
+        function saveApiSettingsModal() {
+            const keyVal = document.getElementById('api-key-modal-input').value.trim();
+            let proxyVal = document.getElementById('cf-proxy-modal-input').value.trim();
+
+            if (!keyVal) {
+                showToast("Введите API-ключ Google Gemini");
                 return;
             }
-            localStorage.setItem(STORAGE_KEY_API_KEY, val);
+
+            if (proxyVal && !/^https?:\/\//i.test(proxyVal)) {
+                proxyVal = 'https://' + proxyVal;
+            }
+            proxyVal = proxyVal.replace(/\/+$/, '');
+
+            localStorage.setItem(STORAGE_KEY_API_KEY, keyVal);
+            if (proxyVal) {
+                localStorage.setItem(STORAGE_KEY_PROXY_URL, proxyVal);
+            } else {
+                localStorage.removeItem(STORAGE_KEY_PROXY_URL);
+            }
+
             updateApiKeyUIStatus();
             closeModal('modal-api-key');
-            showToast("API-ключ сохранён!");
+            showToast(proxyVal ? "Ключ и прокси сохранены!" : "API-ключ сохранён!");
         }
 
-        function clearApiKey() {
+        function clearApiSettings() {
             localStorage.removeItem(STORAGE_KEY_API_KEY);
+            localStorage.removeItem(STORAGE_KEY_PROXY_URL);
             document.getElementById('api-key-modal-input').value = '';
+            document.getElementById('cf-proxy-modal-input').value = '';
             updateApiKeyUIStatus();
             closeModal('modal-api-key');
-            showToast("API-ключ удалён");
+            showToast("Настройки API очищены");
+        }
+
+        async function testApiConnection() {
+            const keyVal = document.getElementById('api-key-modal-input').value.trim();
+            let proxyVal = document.getElementById('cf-proxy-modal-input').value.trim();
+            const testBox = document.getElementById('api-test-status');
+            const testBtn = document.getElementById('btn-test-api');
+
+            if (!keyVal) {
+                showToast("Сначала вставьте API-ключ");
+                return;
+            }
+
+            if (proxyVal && !/^https?:\/\//i.test(proxyVal)) {
+                proxyVal = 'https://' + proxyVal;
+            }
+            proxyVal = proxyVal.replace(/\/+$/, '');
+
+            testBtn.disabled = true;
+            testBtn.textContent = "Проверка...";
+            testBox.className = "rounded-xl p-3 text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+            testBox.textContent = proxyVal
+                ? `Отправляем тестовый запрос через прокси ${proxyVal}...`
+                : "Отправляем прямой тестовый запрос в Google Gemini...";
+            testBox.classList.remove('hidden');
+
+            try {
+                const url = buildGeminiEndpoint(keyVal, proxyVal);
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "Ответь одним словом: ОК" }] }]
+                    })
+                });
+
+                const data = await res.json().catch(() => null);
+                if (!res.ok) {
+                    const serverMsg = data?.error?.message || `HTTP ${res.status} ${res.statusText}`;
+                    throw new Error(serverMsg);
+                }
+
+                // Сохраняем при успешной проверке
+                localStorage.setItem(STORAGE_KEY_API_KEY, keyVal);
+                if (proxyVal) localStorage.setItem(STORAGE_KEY_PROXY_URL, proxyVal);
+                else localStorage.removeItem(STORAGE_KEY_PROXY_URL);
+                updateApiKeyUIStatus();
+
+                testBox.className = "rounded-xl p-3 text-xs bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-medium";
+                testBox.textContent = `Соединение успешно установлено! Модель ${GEMINI_MODEL} отвечает. Настройки сохранены.`;
+            } catch (err) {
+                testBox.className = "rounded-xl p-3 text-xs bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 space-y-1";
+                testBox.innerHTML = `<div class="font-bold">Ошибка соединения:</div><div class="font-mono break-words">${escapeHtml(err.message || String(err))}</div>`;
+            } finally {
+                testBtn.disabled = false;
+                testBtn.textContent = "Проверить связь";
+            }
         }
 
         // ==================== НАВИГАЦИЯ ПО ВКЛАДКАМ ====================
@@ -1213,7 +1316,6 @@
             emptyEl.classList.add('hidden');
             activeEl.classList.remove('hidden');
 
-            // Селектор колоды
             const deckSelect = document.getElementById('study-deck-select');
             deckSelect.innerHTML = appData.decks.map(d => {
                 const count = appData.cards.filter(c => c.deckId === d.id).length;
@@ -1221,7 +1323,6 @@
             }).join('');
             deckSelect.value = uiState.studyDeckId;
 
-            // Селектор блока
             const currentDeck = getStudyDeck();
             const blockSelect = document.getElementById('study-block-select');
             if (currentDeck) {
@@ -1234,7 +1335,6 @@
                 blockSelect.value = uiState.studyBlockId;
             }
 
-            // Счётчик сложных в выбранной колоде/блоке
             const hardCount = appData.cards.filter(c => {
                 if (c.deckId !== uiState.studyDeckId) return false;
                 if (uiState.studyBlockId !== 'all' && c.blockId !== uiState.studyBlockId) return false;
@@ -1242,7 +1342,6 @@
             }).length;
             document.getElementById('study-hard-count').textContent = hardCount;
 
-            // Стили кнопки "Только сложные"
             const hardBtn = document.getElementById('btn-hard-filter');
             if (uiState.studyOnlyHard) {
                 hardBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500 text-white border border-amber-500 transition-all flex items-center justify-center gap-1.5 shadow-sm";
@@ -1250,7 +1349,6 @@
                 hardBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-transparent transition-all flex items-center justify-center gap-1.5";
             }
 
-            // Отрисовка текущей карточки
             const cardsList = getFilteredStudyCards();
             const inner = document.getElementById('card-3d-inner');
             isCardFlipped = false;
@@ -1389,7 +1487,7 @@
             openCardModal('edit', card.deckId, card.blockId, card.id);
         }
 
-        // ==================== ВКЛАДКА 3: ГЕНЕРАТОР ИИ (GEMINI API) ====================
+        // ==================== ВКЛАДКА 3: ГЕНЕРАТОР ИИ (GEMINI + CLOUDFLARE WORKER) ====================
         function renderAITabSelectors() {
             const deckSelect = document.getElementById('ai-deck-select');
             const prevDeckVal = deckSelect.value;
@@ -1463,13 +1561,13 @@
         }
 
         async function generateCardsWithAI() {
-            // 1. Проверяем наличие API-ключа в localStorage
             const apiKey = getSavedApiKey();
             if (!apiKey) {
                 openApiKeyModal();
                 return;
             }
 
+            const proxyUrl = getSavedProxyUrl();
             const promptText = document.getElementById('ai-prompt-input').value.trim();
             const deckSel = document.getElementById('ai-deck-select').value;
             const blockSel = document.getElementById('ai-block-select').value;
@@ -1517,22 +1615,28 @@
                 }
             };
 
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const apiUrl = buildGeminiEndpoint(apiKey, proxyUrl);
 
             try {
-                const response = await fetchWithRetry(apiUrl, {
+                const response = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
 
-                const result = await response.json();
-                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error("Пустой ответ от ИИ");
+                const result = await response.json().catch(() => null);
+                if (!response.ok) {
+                    const serverErr = result?.error?.message || `HTTP ${response.status} ${response.statusText}`;
+                    throw new Error(serverErr);
+                }
 
-                const generated = JSON.parse(rawText);
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error("Сервер вернул пустой ответ");
+
+                const cleanJson = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                const generated = JSON.parse(cleanJson);
                 if (!Array.isArray(generated) || generated.length === 0) {
-                    throw new Error("Некорректный формат ответа");
+                    throw new Error("Некорректный формат списка карточек от ИИ");
                 }
 
                 // Определяем или создаём целевую Колоду и Блок
@@ -1590,10 +1694,17 @@
                 showToast(`Создано ${generated.length} карточек!`);
 
             } catch (error) {
-                statusBox.className = "rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex flex-wrap items-center justify-between gap-2";
+                const msg = error?.message || String(error);
+                const hint = !proxyUrl && /location|fetch|network/i.test(msg)
+                    ? "Если вы в РФ без VPN — укажите URL Cloudflare Worker в настройках ключа."
+                    : "Проверьте ключ, прокси или лимиты запроса.";
+
+                statusBox.className = "rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 space-y-2.5";
                 statusBox.innerHTML = `
-                    <span>Не удалось сгенерировать карточки. Проверьте интернет, лимиты или правильность API-ключа.</span>
-                    <button onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0">Проверить ключ</button>
+                    <div class="font-bold">Ошибка генерации:</div>
+                    <div class="text-xs font-mono bg-rose-100/70 dark:bg-rose-900/40 p-2.5 rounded-xl break-words">${escapeHtml(msg)}</div>
+                    <div class="text-xs opacity-90">${escapeHtml(hint)}</div>
+                    <button onclick="openApiKeyModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Проверить ключ и прокси</button>
                 `;
                 statusBox.classList.remove('hidden');
             } finally {
@@ -1602,19 +1713,6 @@
                 btnIcon.classList.remove('hidden');
                 btnSpinner.classList.add('hidden');
                 btnText.textContent = "Создать карточки";
-            }
-        }
-
-        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
-            for (let i = 0; i < retries; i++) {
-                try {
-                    const res = await fetch(url, options);
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    return res;
-                } catch (err) {
-                    if (i === retries - 1) throw err;
-                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
-                }
             }
         }
 
@@ -1748,13 +1846,11 @@
             const lines = rawText.split(/\r?\n/);
             let addedCount = 0;
 
-            // Обрабатываем строки в обратном порядке, чтобы при unshift сохранить исходный порядок
             const validPairs = [];
             lines.forEach(line => {
                 const trimmed = line.trim();
                 if (!trimmed) return;
 
-                // Разделяем по первому вхождению " - ", " – ", " — ", "-" или ":"
                 const match = trimmed.match(/^(.*?)\s*(?:[-–—]|:)\s*(.+)$/);
                 if (match && match[1].trim() && match[2].trim()) {
                     validPairs.push({
