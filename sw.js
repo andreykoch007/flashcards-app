@@ -1,0 +1,185 @@
+const CACHE_NAME = 'smart-cards-cache-v1.2.3-r1';
+const NETWORK_TIMEOUT_MS = 1500;
+
+const CORE_ASSETS = [
+    './',
+    './index.html',
+    './manifest.json',
+    './icon.png'
+];
+
+function resolveScopeUrl(relativePath) {
+    return new URL(relativePath, self.registration.scope).href;
+}
+
+function isValidHtmlResponse(response) {
+    if (!response || !response.ok || response.type !== 'basic') return false;
+    const contentType = response.headers.get('content-type') || '';
+    return contentType.includes('text/html');
+}
+
+async function cacheCoreAssets(cache) {
+    const scopeRoot = resolveScopeUrl('./');
+    const indexUrl = resolveScopeUrl('./index.html');
+
+    await Promise.all(
+        CORE_ASSETS.map(async (assetPath) => {
+            const targetUrl = resolveScopeUrl(assetPath);
+            try {
+                const request = new Request(targetUrl, { cache: 'reload' });
+                const response = await fetch(request);
+                if (!response || !response.ok) return;
+
+                if (targetUrl === scopeRoot || targetUrl === indexUrl) {
+                    if (!isValidHtmlResponse(response)) return;
+                    await cache.put(scopeRoot, response.clone());
+                    await cache.put(indexUrl, response.clone());
+                } else {
+                    await cache.put(targetUrl, response.clone());
+                }
+            } catch (e) {
+                // Игнорируем временный сбой отдельного необязательного ресурса при установке
+            }
+        })
+    );
+}
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then((cache) => cacheCoreAssets(cache))
+            .then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(
+                keys
+                    .filter((key) => key.startsWith('smart-cards-') && key !== CACHE_NAME)
+                    .map((oldKey) => caches.delete(oldKey))
+            ))
+            .then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
+});
+
+async function matchHtmlFromCache(requestUrl) {
+    const cache = await caches.open(CACHE_NAME);
+    const scopeRoot = resolveScopeUrl('./');
+    const indexUrl = resolveScopeUrl('./index.html');
+
+    return (
+        (await cache.match(requestUrl, { ignoreSearch: true })) ||
+        (await cache.match(indexUrl)) ||
+        (await cache.match(scopeRoot))
+    );
+}
+
+async function handleNavigationRequest(event) {
+    const request = event.request;
+    const scopeRoot = resolveScopeUrl('./');
+    const indexUrl = resolveScopeUrl('./index.html');
+
+    const cachedHtml = await matchHtmlFromCache(request.url);
+
+    const networkUpdatePromise = fetch(request, { cache: 'no-cache' })
+        .then(async (response) => {
+            if (!isValidHtmlResponse(response)) {
+                return null;
+            }
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(scopeRoot, response.clone());
+            await cache.put(indexUrl, response.clone());
+            return response;
+        })
+        .catch(() => null);
+
+    // Если в кэше ещё ничего нет (самый первый запуск) — ждём сеть
+    if (!cachedHtml) {
+        const fresh = await networkUpdatePromise;
+        if (fresh) return fresh;
+        return new Response(
+            '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Умные карточки — нет сети</title></head><body style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;"><div><h1 style="font-size:20px;margin-bottom:8px;">Нет подключения к интернету</h1><p style="font-size:14px;color:#94a3b8;line-height:1.5;">Откройте приложение один раз при работающем интернете, чтобы сохранить его на устройство.</p></div></body></html>',
+            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+        );
+    }
+
+    // Если кэш уже есть: даём сети 1.5 сек (на медленном/висящем мобильном интернете не зависаем),
+    // а при офлайне networkUpdatePromise сразу вернёт null за пару миллисекунд -> отдаём кэш мгновенно!
+    event.waitUntil(networkUpdatePromise);
+
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = (res) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timerId);
+            resolve(res);
+        };
+
+        const timerId = setTimeout(() => {
+            finish(cachedHtml);
+        }, NETWORK_TIMEOUT_MS);
+
+        networkUpdatePromise.then((freshResponse) => {
+            if (freshResponse) {
+                finish(freshResponse);
+            } else {
+                finish(cachedHtml);
+            }
+        });
+    });
+}
+
+async function handleStaticAssetRequest(event) {
+    const request = event.request;
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreSearch: true });
+
+    const revalidatePromise = fetch(request)
+        .then(async (response) => {
+            if (response && response.ok && response.type === 'basic') {
+                await cache.put(request, response.clone());
+            }
+            return response;
+        })
+        .catch(() => null);
+
+    if (cached) {
+        event.waitUntil(revalidatePromise);
+        return cached;
+    }
+
+    const fresh = await revalidatePromise;
+    if (fresh) return fresh;
+    return Response.error();
+}
+
+self.addEventListener('fetch', (event) => {
+    const request = event.request;
+    if (request.method !== 'GET') return;
+
+    const url = new URL(request.url);
+    if (url.origin !== self.location.origin) return;
+
+    const accept = request.headers.get('accept') || '';
+    const isNavigation =
+        request.mode === 'navigate' ||
+        accept.includes('text/html') ||
+        url.pathname.endsWith('/') ||
+        url.pathname.endsWith('/index.html');
+
+    if (isNavigation) {
+        event.respondWith(handleNavigationRequest(event));
+        return;
+    }
+
+    event.respondWith(handleStaticAssetRequest(event));
+});
