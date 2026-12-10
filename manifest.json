@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Умные карточки",
   "short_name": "Карточки",
-  "description": "Флеш-карточки с колодами, блоками, тренажёром, огоньком активности и ИИ-генератором — работает без интернета",
+  "description": "Флеш-карточки с колодами, блоками, тренажёром, огоньком активности и ИИ-генератором, работают без интернета",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#020617",
-  "theme_color": "#4f46e5",
+  "background_color": "#0d131d",
+  "theme_color": "#1d4ed8",
   "icons": [
     {
       "src": "./icon.png",
