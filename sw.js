@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-cards-cache-v1.3.1';
+const CACHE_NAME = 'smart-cards-cache-v1.4.0';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
@@ -89,7 +89,7 @@ async function handleNavigationRequest(event) {
 
     const cachedHtml = await matchHtmlFromCache(request.url);
 
-    const networkUpdatePromise = fetch(request, { cache: 'no-cache' })
+    const networkUpdatePromise = fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then(async (response) => {
             if (!isValidHtmlResponse(response)) {
                 return null;
@@ -168,6 +168,7 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+    if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/') || url.pathname.startsWith('/src/')) return;
 
     const accept = request.headers.get('accept') || '';
     const isNavigation =
