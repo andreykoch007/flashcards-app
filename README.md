@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="./icon.png" alt="Умные карточки" width="76" height="76" />
+  <img src="./public/icon.png" alt="Умные карточки" width="76" height="76" />
   <h1>Умные карточки</h1>
   <p>Веб-приложение (PWA) для учёбы по флеш-карточкам с офлайн-режимом, трекингом ежедневной активности и генерацией карточек через ИИ.</p>
   <p>
-    <a href="https://ad-kocheshkov.github.io/flashcards/"><strong>Открыть приложение →</strong></a>
+    <a href="https://andreykoch007.github.io/flashcards-app/"><strong>Открыть приложение →</strong></a>
     &nbsp;·&nbsp;
     <span>Версия 1.4.0</span>
   </p>
@@ -35,11 +35,11 @@
 Приложение можно добавить на рабочий экран — оно будет открываться на весь экран как обычная программа без адресной строки.
 
 ### Android (Chrome)
-1. Откройте [страницу приложения](https://ad-kocheshkov.github.io/flashcards/) в **Google Chrome**.
+1. Откройте [страницу приложения](https://andreykoch007.github.io/flashcards-app/) в **Google Chrome**.
 2. Нажмите на меню браузера (три точки справа сверху) → **«Установить приложение»** или **«Добавить на главный экран»**.
 
 ### iPhone / iPad (Safari)
-1. Откройте [страницу приложения](https://ad-kocheshkov.github.io/flashcards/) именно в **Safari**.
+1. Откройте [страницу приложения](https://andreykoch007.github.io/flashcards-app/) именно в **Safari**.
 2. Нажмите **«Поделиться»** на нижней панели (квадрат со стрелкой вверх).
 3. Выберите **«На экран „Домой“»** и нажмите **«Добавить»**.
 
