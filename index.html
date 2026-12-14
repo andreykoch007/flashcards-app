@@ -1721,18 +1721,7 @@
                             <option value="21">21:00</option>
                         </select>
                     </label>
-                    <button type="button" onclick="testStreakNotification()" class="px-2.5 py-1 rounded-lg sc-btn-secondary text-[11px] font-semibold transition-colors" data-i18n="streak.notifyTestBtn">Проверить</button>
                 </div>
-                <details id="streak-push-worker-details" class="pt-1.5 sc-border-t">
-                    <summary class="text-[11px] font-semibold sc-text-muted cursor-pointer select-none hover:opacity-80" data-i18n="streak.pushWorkerToggle">Push-сервер Cloudflare (дополнительно)</summary>
-                    <div class="pt-2 space-y-2">
-                        <p class="text-[11px] sc-text-muted leading-snug" data-i18n="streak.pushWorkerHint">Встроенный сервер уведомлений уже подключён и работает по умолчанию. При желании укажите свой Cloudflare Worker.</p>
-                        <div class="flex items-center gap-1.5">
-                            <input type="url" id="streak-push-worker-input" class="flex-1 min-w-0 rounded-xl sc-input px-2.5 py-1.5 text-xs font-mono" placeholder="https://pushsubs.andrey-koch007.workers.dev">
-                            <button type="button" onclick="savePushWorkerUrlFromModal()" class="px-2.5 py-1.5 rounded-xl sc-btn-tint text-[11px] font-bold transition-colors shrink-0" data-i18n="streak.pushWorkerSaveBtn">Сохранить</button>
-                        </div>
-                    </div>
-                </details>
             </div>
 
             <!-- Кнопки -->
@@ -1936,7 +1925,6 @@
         const STORAGE_KEY_AI_MODE         = 'kids_smart_flashcards_ai_mode_v1';
         const STORAGE_KEY_STREAK          = 'kids_smart_flashcards_streak_v1';
         const STORAGE_KEY_STREAK_REMINDER = 'kids_smart_flashcards_streak_reminder_v1';
-        const STORAGE_KEY_PUSH_WORKER_URL = 'kids_smart_flashcards_push_worker_url_v1';
         const STORAGE_KEY_PWA_DISMISS     = 'kids_smart_flashcards_pwa_dismiss_v1';
 
         const PALETTE_THEME_COLORS = {
@@ -2352,34 +2340,17 @@
                     freezeAppliedToast: 'Сработала заморозка за пропуск! Серия {days} дн. сохранена.',
                     notifyTitle: 'Уведомления об огоньке',
                     notifyHourLabel: 'Напоминать после:',
-                    notifyTestBtn: 'Проверить',
                     notifyEnableBtn: 'Включить',
                     notifyDisableBtn: 'Выключить',
                     notifyGrantBtn: 'Разрешить в браузере',
-                    notifyStatusOn: 'Локально в браузере (для закрытого телефона подключите Cloudflare Worker)',
+                    notifyStatusOn: 'Уведомления в браузере включены',
                     notifyStatusPushOn: 'Фоновые Push (Cloudflare) активны — придут даже при закрытом приложении',
                     notifyStatusInAppOnly: 'Баннер в приложении (уведомления браузера выключены)',
                     notifyStatusBlocked: 'Уведомления заблокированы в браузере — работает баннер',
                     notifyStatusOff: 'Напоминания отключены',
                     notifyEnabledToast: 'Уведомления об огоньке включены',
                     notifyPushEnabledToast: 'Фоновые Push-уведомления (Cloudflare) подключены!',
-                    notifyPushLocalFallbackToast: 'Разрешены локальные уведомления (проверьте Push Worker)',
                     notifyDisabledToast: 'Уведомления отключены',
-                    notifyTestTitle: 'Умные карточки: Огонёк {days} дн.',
-                    notifyTestBody: 'Пример уведомления: не забудьте пройти 10 карточек, чтобы сохранить серию!',
-                    notifyTestSentToast: 'Тестовое уведомление отправлено',
-                    notifyTestPreviewSentToast: 'Локальное уведомление отправлено (фоновый Push работает на GitHub Pages)',
-                    notifyTestPushSentToast: 'Реальный Push отправлен через Cloudflare!',
-                    notifyTestPushErrToast: 'Не удалось отправить Push ({err}), показан локальный тест',
-                    notifyTestBlockedToast: 'Уведомления заблокированы в браузере — разрешите их в настройках сайта',
-                    notifyTestIframeToast: 'В окне предпросмотра браузер блокирует системные уведомления — откройте сайт на GitHub Pages или в отдельной вкладке',
-                    notifyTestNeedPermToast: 'Разрешите уведомления в браузере, чтобы получать напоминания',
-                    pushWorkerToggle: 'Push-сервер Cloudflare (дополнительно)',
-                    pushWorkerHint: 'Встроенный сервер уведомлений уже подключён и работает по умолчанию. При желании укажите свой Cloudflare Worker.',
-                    pushWorkerSaveBtn: 'Сохранить',
-                    pushWorkerSavedToast: 'Адрес Push Worker сохранён',
-                    pushWorkerClearedToast: 'Адрес Push Worker очищен',
-                    pushWorkerInvalidToast: 'Введите корректный URL вида https://...workers.dev',
                     alertBtnStudy: 'Повторить',
                     alertBtnOpen: 'Открыть',
                     alertReminder: 'Не забудьте продлить огонёк ({days} дн.): покрутите карточки сегодня.',
@@ -2837,34 +2808,17 @@
                     freezeAppliedToast: 'Streak freeze saved your {days}-day run!',
                     notifyTitle: 'Streak Notifications',
                     notifyHourLabel: 'Remind after:',
-                    notifyTestBtn: 'Test',
                     notifyEnableBtn: 'Turn on',
                     notifyDisableBtn: 'Turn off',
                     notifyGrantBtn: 'Allow browser alerts',
-                    notifyStatusOn: 'Browser local only (connect Cloudflare Worker below for closed-app push)',
+                    notifyStatusOn: 'Browser notifications enabled',
                     notifyStatusPushOn: 'Background Push (Cloudflare) active — arrives even when closed',
                     notifyStatusInAppOnly: 'In-app banner active (browser alerts off)',
                     notifyStatusBlocked: 'Browser alerts blocked — in-app banner active',
                     notifyStatusOff: 'Reminders turned off',
                     notifyEnabledToast: 'Streak notifications enabled',
                     notifyPushEnabledToast: 'Background Push (Cloudflare) subscribed!',
-                    notifyPushLocalFallbackToast: 'Local alerts enabled (check Push Worker setup)',
                     notifyDisabledToast: 'Streak notifications turned off',
-                    notifyTestTitle: 'Smart Cards: {days}-day streak',
-                    notifyTestBody: 'Sample alert: study 10 cards today so your streak does not decay!',
-                    notifyTestSentToast: 'Test notification sent',
-                    notifyTestPreviewSentToast: 'Local notification sent (background Push runs on GitHub Pages)',
-                    notifyTestPushSentToast: 'Real Web Push sent via Cloudflare!',
-                    notifyTestPushErrToast: 'Push test failed ({err}), showing local fallback',
-                    notifyTestBlockedToast: 'Notifications are blocked in browser — allow them in site settings',
-                    notifyTestIframeToast: 'Browser blocks system notifications inside preview iframe — open on GitHub Pages or in a separate tab',
-                    notifyTestNeedPermToast: 'Allow browser notifications to receive reminders',
-                    pushWorkerToggle: 'Cloudflare Push server (optional)',
-                    pushWorkerHint: 'The built-in notification server is already connected by default. Optionally set your own Cloudflare Worker.',
-                    pushWorkerSaveBtn: 'Save',
-                    pushWorkerSavedToast: 'Push Worker URL saved',
-                    pushWorkerClearedToast: 'Push Worker URL cleared',
-                    pushWorkerInvalidToast: 'Enter a valid URL like https://...workers.dev',
                     alertBtnStudy: 'Study',
                     alertBtnOpen: 'View',
                     alertReminder: 'Remember to extend your {days}-day streak today.',
@@ -7717,8 +7671,7 @@
         }
 
         function getPushWorkerUrl() {
-            const raw = (safeStorageGet(STORAGE_KEY_PUSH_WORKER_URL) || '').trim();
-            return normalizeProxyUrl(raw) || DEFAULT_CF_PUSH_URL;
+            return DEFAULT_CF_PUSH_URL;
         }
 
         function urlBase64ToUint8Array(base64String) {
@@ -7866,35 +7819,6 @@
             } catch (e) {}
         }
 
-        async function savePushWorkerUrlFromModal() {
-            const input = document.getElementById('streak-push-worker-input');
-            if (!input) return;
-            const raw = (input.value || '').trim();
-            if (!raw) {
-                try { localStorage.removeItem(STORAGE_KEY_PUSH_WORKER_URL); } catch (e) {}
-                input.value = DEFAULT_CF_PUSH_URL;
-                showToast(t('streak.pushWorkerClearedToast'));
-                renderStreakNotificationUI();
-                return;
-            }
-            const normalized = normalizeProxyUrl(raw);
-            if (!normalized) {
-                showToast(t('streak.pushWorkerInvalidToast'));
-                input.focus();
-                return;
-            }
-            safeStorageSet(STORAGE_KEY_PUSH_WORKER_URL, normalized);
-            input.value = normalized;
-            showToast(t('streak.pushWorkerSavedToast'));
-            if (streakReminderPrefs.enabled && 'Notification' in window && Notification.permission === 'granted') {
-                try {
-                    const res = await subscribeToCloudflarePush();
-                    if (res.ok) showToast(t('streak.notifyPushEnabledToast'));
-                } catch (e) {}
-            }
-            renderStreakNotificationUI();
-        }
-
         async function toggleStreakNotifications() {
             const workerUrl = getPushWorkerUrl();
             if (!streakReminderPrefs.enabled) {
@@ -7906,9 +7830,9 @@
                 if (workerUrl && 'Notification' in window && Notification.permission === 'granted') {
                     try {
                         const res = await subscribeToCloudflarePush();
-                        showToast(res.ok ? t('streak.notifyPushEnabledToast') : t('streak.notifyPushLocalFallbackToast'));
+                        showToast(res.ok ? t('streak.notifyPushEnabledToast') : t('streak.notifyEnabledToast'));
                     } catch (e) {
-                        showToast(t('streak.notifyPushLocalFallbackToast'));
+                        showToast(t('streak.notifyEnabledToast'));
                     }
                 } else {
                     showToast(t('streak.notifyEnabledToast'));
@@ -7920,9 +7844,9 @@
                         if (workerUrl) {
                             try {
                                 const res = await subscribeToCloudflarePush();
-                                showToast(res.ok ? t('streak.notifyPushEnabledToast') : t('streak.notifyPushLocalFallbackToast'));
+                                showToast(res.ok ? t('streak.notifyPushEnabledToast') : t('streak.notifyEnabledToast'));
                             } catch (e) {
-                                showToast(t('streak.notifyPushLocalFallbackToast'));
+                                showToast(t('streak.notifyEnabledToast'));
                             }
                         } else {
                             showToast(t('streak.notifyEnabledToast'));
@@ -7955,111 +7879,12 @@
             syncPushSubscriptionState();
         }
 
-        async function sendImmediateLocalNotification(title, body, tag) {
-            if (!('Notification' in window) || Notification.permission !== 'granted') {
-                return false;
-            }
-            try {
-                const iconUrl = new URL('./icon.png', window.location.href).href;
-                if (swRegistration && swRegistration.showNotification) {
-                    try {
-                        await swRegistration.showNotification(title, {
-                            body,
-                            icon: iconUrl,
-                            badge: iconUrl,
-                            tag,
-                            renotify: true
-                        });
-                        return true;
-                    } catch (e) {}
-                }
-                new Notification(title, { body, icon: iconUrl, tag });
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        async function testStreakNotification() {
-            const stats = computeStreakStats();
-            const title = t('streak.notifyTestTitle', { days: stats.currentStreak });
-            const body = t('streak.notifyTestBody');
-            const isFramed = (() => {
-                try { return window.self !== window.top; } catch (e) { return true; }
-            })();
-
-            if ('Notification' in window && Notification.permission === 'default') {
-                try { await Notification.requestPermission(); } catch (e) {}
-            }
-
-            const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
-            if (perm === 'denied') {
-                showToast(t('streak.notifyTestBlockedToast'));
-                renderStreakNotificationUI();
-                return;
-            }
-            if (perm !== 'granted') {
-                showToast((isFramed || isAISDevPreviewHost()) ? t('streak.notifyTestIframeToast') : t('streak.notifyTestNeedPermToast'));
-                renderStreakNotificationUI();
-                return;
-            }
-
-            const workerUrl = getPushWorkerUrl();
-            if (workerUrl && navigator.onLine && !isAISDevPreviewHost()) {
-                try {
-                    let subRes = await subscribeToCloudflarePush(false);
-                    if (subRes.ok && subRes.subscription) {
-                        let resp = await fetch(`${workerUrl}/push/test`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(buildPushSyncPayload(subRes.subscription))
-                        });
-                        let data = await resp.json().catch(() => ({}));
-                        if (!resp.ok && (resp.status === 502 || resp.status === 410 || resp.status === 404)) {
-                            subRes = await subscribeToCloudflarePush(true);
-                            if (subRes.ok && subRes.subscription) {
-                                resp = await fetch(`${workerUrl}/push/test`, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(buildPushSyncPayload(subRes.subscription))
-                                });
-                                data = await resp.json().catch(() => ({}));
-                            }
-                        }
-                        if (resp.ok && data.ok) {
-                            showToast(t('streak.notifyTestPushSentToast'));
-                            renderStreakNotificationUI();
-                            return;
-                        }
-                        throw new Error(data.error || `HTTP ${resp.status}`);
-                    }
-                } catch (e) {
-                    const fallbackSent = await sendImmediateLocalNotification(title, body, 'sc-streak-test');
-                    showToast(fallbackSent ? t('streak.notifyTestPushErrToast', { err: e.message || 'error' }) : t('streak.notifyTestIframeToast'));
-                    renderStreakNotificationUI();
-                    return;
-                }
-            }
-
-            const pushed = await sendImmediateLocalNotification(title, body, 'sc-streak-test');
-            if (pushed) {
-                showToast(isAISDevPreviewHost() ? t('streak.notifyTestPreviewSentToast') : t('streak.notifyTestSentToast'));
-            } else {
-                showToast(isFramed ? t('streak.notifyTestIframeToast') : body);
-            }
-            renderStreakNotificationUI();
-        }
-
         async function renderStreakNotificationUI() {
             const statusEl = document.getElementById('streak-notify-status');
             const toggleBtn = document.getElementById('streak-notify-toggle-btn');
             const hourSelect = document.getElementById('streak-notify-hour');
-            const workerInput = document.getElementById('streak-push-worker-input');
             const workerUrl = getPushWorkerUrl();
             if (hourSelect) hourSelect.value = String(streakReminderPrefs.remindHour);
-            if (workerInput && document.activeElement !== workerInput) {
-                workerInput.value = workerUrl;
-            }
 
             const hasNotifApi = 'Notification' in window;
             const perm = hasNotifApi ? Notification.permission : 'unsupported';
