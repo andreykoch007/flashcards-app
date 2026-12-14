@@ -2368,8 +2368,12 @@
                     notifyTestTitle: 'Умные карточки: Огонёк {days} дн.',
                     notifyTestBody: 'Пример уведомления: не забудьте пройти 10 карточек, чтобы сохранить серию!',
                     notifyTestSentToast: 'Тестовое уведомление отправлено',
+                    notifyTestPreviewSentToast: 'Локальное уведомление отправлено (фоновый Push работает на GitHub Pages)',
                     notifyTestPushSentToast: 'Реальный Push отправлен через Cloudflare!',
                     notifyTestPushErrToast: 'Не удалось отправить Push ({err}), показан локальный тест',
+                    notifyTestBlockedToast: 'Уведомления заблокированы в браузере — разрешите их в настройках сайта',
+                    notifyTestIframeToast: 'В окне предпросмотра браузер блокирует системные уведомления — откройте сайт на GitHub Pages или в отдельной вкладке',
+                    notifyTestNeedPermToast: 'Разрешите уведомления в браузере, чтобы получать напоминания',
                     pushWorkerToggle: 'Push-сервер Cloudflare (дополнительно)',
                     pushWorkerHint: 'Встроенный сервер уведомлений уже подключён и работает по умолчанию. При желании укажите свой Cloudflare Worker.',
                     pushWorkerSaveBtn: 'Сохранить',
@@ -2849,8 +2853,12 @@
                     notifyTestTitle: 'Smart Cards: {days}-day streak',
                     notifyTestBody: 'Sample alert: study 10 cards today so your streak does not decay!',
                     notifyTestSentToast: 'Test notification sent',
+                    notifyTestPreviewSentToast: 'Local notification sent (background Push runs on GitHub Pages)',
                     notifyTestPushSentToast: 'Real Web Push sent via Cloudflare!',
                     notifyTestPushErrToast: 'Push test failed ({err}), showing local fallback',
+                    notifyTestBlockedToast: 'Notifications are blocked in browser — allow them in site settings',
+                    notifyTestIframeToast: 'Browser blocks system notifications inside preview iframe — open on GitHub Pages or in a separate tab',
+                    notifyTestNeedPermToast: 'Allow browser notifications to receive reminders',
                     pushWorkerToggle: 'Cloudflare Push server (optional)',
                     pushWorkerHint: 'The built-in notification server is already connected by default. Optionally set your own Cloudflare Worker.',
                     pushWorkerSaveBtn: 'Save',
@@ -7514,19 +7522,24 @@
             if (!streakReminderPrefs.enabled) return false;
             if (!('Notification' in window) || Notification.permission !== 'granted') return false;
             try {
+                const iconUrl = new URL('./icon.png', window.location.href).href;
                 if (swRegistration && swRegistration.showNotification) {
                     swRegistration.showNotification(title, {
                         body,
-                        icon: './icon.png',
-                        badge: './icon.png',
+                        icon: iconUrl,
+                        badge: iconUrl,
                         tag,
                         renotify: false
-                    }).catch(() => {});
+                    }).catch(() => {
+                        try {
+                            new Notification(title, { body, icon: iconUrl, tag });
+                        } catch (e) {}
+                    });
                     return true;
                 }
                 new Notification(title, {
                     body,
-                    icon: './icon.png',
+                    icon: iconUrl,
                     tag
                 });
                 return true;
@@ -7742,9 +7755,18 @@
             };
         }
 
-        async function subscribeToCloudflarePush() {
+        function isSameUint8Array(a, b) {
+            if (!a || !b || a.length !== b.length) return false;
+            for (let i = 0; i < a.length; i++) {
+                if (a[i] !== b[i]) return false;
+            }
+            return true;
+        }
+
+        async function subscribeToCloudflarePush(forceResubscribe = false) {
             const workerUrl = getPushWorkerUrl();
             if (!workerUrl) return { ok: false, reason: 'no_worker' };
+            if (isAISDevPreviewHost()) return { ok: false, reason: 'preview_host' };
             if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
                 return { ok: false, reason: 'unsupported' };
             }
@@ -7753,7 +7775,15 @@
             if (!reg) {
                 try {
                     reg = await navigator.serviceWorker.getRegistration();
-                    if (!reg) reg = await navigator.serviceWorker.ready;
+                } catch (e) {}
+            }
+            if (reg && !reg.active) {
+                try {
+                    const readyReg = await Promise.race([
+                        navigator.serviceWorker.ready,
+                        new Promise((resolve) => setTimeout(() => resolve(null), 3000))
+                    ]);
+                    if (readyReg) reg = readyReg;
                 } catch (e) {}
             }
             if (!reg || !reg.pushManager) {
@@ -7766,11 +7796,20 @@
                 throw new Error(keyData.error || `HTTP ${keyResp.status}`);
             }
 
+            const appServerKeyBytes = urlBase64ToUint8Array(keyData.publicKey);
             let sub = await reg.pushManager.getSubscription();
+            if (sub) {
+                const existingKeyBuf = sub.options && sub.options.applicationServerKey;
+                const existingKeyBytes = existingKeyBuf ? new Uint8Array(existingKeyBuf) : null;
+                if (forceResubscribe || (existingKeyBytes && !isSameUint8Array(existingKeyBytes, appServerKeyBytes))) {
+                    try { await sub.unsubscribe(); } catch (e) {}
+                    sub = null;
+                }
+            }
             if (!sub) {
                 sub = await reg.pushManager.subscribe({
                     userVisibleOnly: true,
-                    applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+                    applicationServerKey: appServerKeyBytes
                 });
             }
 
@@ -7916,23 +7955,77 @@
             syncPushSubscriptionState();
         }
 
+        async function sendImmediateLocalNotification(title, body, tag) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') {
+                return false;
+            }
+            try {
+                const iconUrl = new URL('./icon.png', window.location.href).href;
+                if (swRegistration && swRegistration.showNotification) {
+                    try {
+                        await swRegistration.showNotification(title, {
+                            body,
+                            icon: iconUrl,
+                            badge: iconUrl,
+                            tag,
+                            renotify: true
+                        });
+                        return true;
+                    } catch (e) {}
+                }
+                new Notification(title, { body, icon: iconUrl, tag });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
         async function testStreakNotification() {
             const stats = computeStreakStats();
+            const title = t('streak.notifyTestTitle', { days: stats.currentStreak });
+            const body = t('streak.notifyTestBody');
+            const isFramed = (() => {
+                try { return window.self !== window.top; } catch (e) { return true; }
+            })();
+
             if ('Notification' in window && Notification.permission === 'default') {
                 try { await Notification.requestPermission(); } catch (e) {}
             }
 
+            const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+            if (perm === 'denied') {
+                showToast(t('streak.notifyTestBlockedToast'));
+                renderStreakNotificationUI();
+                return;
+            }
+            if (perm !== 'granted') {
+                showToast((isFramed || isAISDevPreviewHost()) ? t('streak.notifyTestIframeToast') : t('streak.notifyTestNeedPermToast'));
+                renderStreakNotificationUI();
+                return;
+            }
+
             const workerUrl = getPushWorkerUrl();
-            if (workerUrl && navigator.onLine && 'Notification' in window && Notification.permission === 'granted') {
+            if (workerUrl && navigator.onLine && !isAISDevPreviewHost()) {
                 try {
-                    const subRes = await subscribeToCloudflarePush();
+                    let subRes = await subscribeToCloudflarePush(false);
                     if (subRes.ok && subRes.subscription) {
-                        const resp = await fetch(`${workerUrl}/push/test`, {
+                        let resp = await fetch(`${workerUrl}/push/test`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(buildPushSyncPayload(subRes.subscription))
                         });
-                        const data = await resp.json().catch(() => ({}));
+                        let data = await resp.json().catch(() => ({}));
+                        if (!resp.ok && (resp.status === 502 || resp.status === 410 || resp.status === 404)) {
+                            subRes = await subscribeToCloudflarePush(true);
+                            if (subRes.ok && subRes.subscription) {
+                                resp = await fetch(`${workerUrl}/push/test`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(buildPushSyncPayload(subRes.subscription))
+                                });
+                                data = await resp.json().catch(() => ({}));
+                            }
+                        }
                         if (resp.ok && data.ok) {
                             showToast(t('streak.notifyTestPushSentToast'));
                             renderStreakNotificationUI();
@@ -7941,19 +8034,19 @@
                         throw new Error(data.error || `HTTP ${resp.status}`);
                     }
                 } catch (e) {
-                    const title = t('streak.notifyTestTitle', { days: stats.currentStreak });
-                    const body = t('streak.notifyTestBody');
-                    sendBrowserStreakNotification(title, body, 'sc-streak-test');
-                    showToast(t('streak.notifyTestPushErrToast', { err: e.message || 'error' }));
+                    const fallbackSent = await sendImmediateLocalNotification(title, body, 'sc-streak-test');
+                    showToast(fallbackSent ? t('streak.notifyTestPushErrToast', { err: e.message || 'error' }) : t('streak.notifyTestIframeToast'));
                     renderStreakNotificationUI();
                     return;
                 }
             }
 
-            const title = t('streak.notifyTestTitle', { days: stats.currentStreak });
-            const body = t('streak.notifyTestBody');
-            const pushed = sendBrowserStreakNotification(title, body, 'sc-streak-test');
-            showToast(pushed ? t('streak.notifyTestSentToast') : body);
+            const pushed = await sendImmediateLocalNotification(title, body, 'sc-streak-test');
+            if (pushed) {
+                showToast(isAISDevPreviewHost() ? t('streak.notifyTestPreviewSentToast') : t('streak.notifyTestSentToast'));
+            } else {
+                showToast(isFramed ? t('streak.notifyTestIframeToast') : body);
+            }
             renderStreakNotificationUI();
         }
 
@@ -8248,7 +8341,7 @@
             }
 
             const register = () => {
-                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
                     .then((reg) => {
                         swRegistration = reg;
                         lastSwUpdateCheckAt = Date.now();
