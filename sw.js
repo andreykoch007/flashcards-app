@@ -185,9 +185,37 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(handleStaticAssetRequest(event));
 });
 
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        if (event.data) {
+            data = event.data.json();
+        }
+    } catch (e) {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+
+    const title = data.title || 'Умные карточки';
+    const options = {
+        body: data.body || 'Пора повторить карточки и продлить огонёк!',
+        icon: './icon.png',
+        badge: './icon.png',
+        tag: data.tag || 'smart-cards-push',
+        renotify: Boolean(data.renotify),
+        data: {
+            url: data.url || './'
+        }
+    };
+
+    event.waitUntil(self.registration.showNotification(title, options));
+});
+
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const targetUrl = resolveScopeUrl('./');
+    const rawUrl = event.notification && event.notification.data && event.notification.data.url
+        ? event.notification.data.url
+        : './';
+    const targetUrl = resolveScopeUrl(rawUrl);
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
             for (const client of clients) {
