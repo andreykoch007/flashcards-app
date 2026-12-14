@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-cards-cache-v1.4.1';
+const CACHE_NAME = 'smart-cards-cache-v1.4.1-r2';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
@@ -196,10 +196,11 @@ self.addEventListener('push', (event) => {
     }
 
     const title = data.title || 'Умные карточки';
+    const iconUrl = resolveScopeUrl('./icon.png');
     const options = {
         body: data.body || 'Пора повторить карточки и продлить огонёк!',
-        icon: './icon.png',
-        badge: './icon.png',
+        icon: iconUrl,
+        badge: iconUrl,
         tag: data.tag || 'smart-cards-push',
         renotify: Boolean(data.renotify),
         data: {
