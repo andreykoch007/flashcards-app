@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-cards-cache-v1.4.1-r2';
+const CACHE_NAME = 'smart-cards-cache-v1.4.2';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
@@ -70,8 +70,23 @@ self.addEventListener('message', (event) => {
     }
 });
 
-async function matchHtmlFromCache(requestUrl) {
+function isPromoPath(requestUrl) {
+    try {
+        return new URL(requestUrl).pathname.endsWith('/promo.html');
+    } catch (e) {
+        return false;
+    }
+}
+
+async function matchHtmlFromCache(requestUrl, isPromo) {
     const cache = await caches.open(CACHE_NAME);
+    if (isPromo) {
+        const promoUrl = resolveScopeUrl('./promo.html');
+        return (
+            (await cache.match(promoUrl, { ignoreSearch: true })) ||
+            (await cache.match(requestUrl, { ignoreSearch: true }))
+        );
+    }
     const scopeRoot = resolveScopeUrl('./');
     const indexUrl = resolveScopeUrl('./index.html');
 
@@ -84,10 +99,12 @@ async function matchHtmlFromCache(requestUrl) {
 
 async function handleNavigationRequest(event) {
     const request = event.request;
+    const isPromo = isPromoPath(request.url);
     const scopeRoot = resolveScopeUrl('./');
     const indexUrl = resolveScopeUrl('./index.html');
+    const promoUrl = resolveScopeUrl('./promo.html');
 
-    const cachedHtml = await matchHtmlFromCache(request.url);
+    const cachedHtml = await matchHtmlFromCache(request.url, isPromo);
 
     const networkUpdatePromise = fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then(async (response) => {
@@ -95,8 +112,12 @@ async function handleNavigationRequest(event) {
                 return null;
             }
             const cache = await caches.open(CACHE_NAME);
-            await cache.put(scopeRoot, response.clone());
-            await cache.put(indexUrl, response.clone());
+            if (isPromo) {
+                await cache.put(promoUrl, response.clone());
+            } else {
+                await cache.put(scopeRoot, response.clone());
+                await cache.put(indexUrl, response.clone());
+            }
             return response;
         })
         .catch(() => null);
