@@ -1,11 +1,12 @@
-const CACHE_NAME = 'smart-cards-cache-v1.5.0';
+const CACHE_NAME = 'smart-cards-cache-v1.5.0-r2';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
     './',
     './index.html',
     './manifest.json',
-    './icon.png'
+    './icon.png',
+    './privacy-policy.pdf'
 ];
 
 function resolveScopeUrl(relativePath) {
@@ -78,6 +79,15 @@ function isPromoPath(requestUrl) {
     }
 }
 
+function isHtmlPagePath(pathname) {
+    const lower = String(pathname || '').toLowerCase();
+    if (lower.endsWith('/') || lower.endsWith('/index.html') || lower.endsWith('/promo.html')) {
+        return true;
+    }
+    const lastSegment = lower.split('/').pop() || '';
+    return !lastSegment.includes('.') || lastSegment.endsWith('.html') || lastSegment.endsWith('.htm');
+}
+
 async function matchHtmlFromCache(requestUrl, isPromo) {
     const cache = await caches.open(CACHE_NAME);
     if (isPromo) {
@@ -122,7 +132,6 @@ async function handleNavigationRequest(event) {
         })
         .catch(() => null);
 
-    // Если в кэше ещё ничего нет (самый первый запуск) — ждём сеть
     if (!cachedHtml) {
         const fresh = await networkUpdatePromise;
         if (fresh) return fresh;
@@ -132,8 +141,6 @@ async function handleNavigationRequest(event) {
         );
     }
 
-    // Если кэш уже есть: даём сети 1.5 сек (на медленном/висящем мобильном интернете не зависаем),
-    // а при офлайне networkUpdatePromise сразу вернёт null за пару миллисекунд -> отдаём кэш мгновенно!
     event.waitUntil(networkUpdatePromise);
 
     return new Promise((resolve) => {
@@ -183,6 +190,25 @@ async function handleStaticAssetRequest(event) {
     return Response.error();
 }
 
+async function handleDocumentAssetRequest(event) {
+    const request = event.request;
+    const cache = await caches.open(CACHE_NAME);
+    try {
+        const response = await fetch(request, { cache: 'no-cache', credentials: 'same-origin' });
+        if (response && response.ok && response.type === 'basic') {
+            await cache.put(request, response.clone());
+            return response;
+        }
+        if (response) {
+            return response;
+        }
+    } catch (e) {}
+
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    return Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
@@ -192,14 +218,22 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/') || url.pathname.startsWith('/src/')) return;
 
     const accept = request.headers.get('accept') || '';
+    const htmlPath = isHtmlPagePath(url.pathname);
     const isNavigation =
-        request.mode === 'navigate' ||
-        accept.includes('text/html') ||
-        url.pathname.endsWith('/') ||
-        url.pathname.endsWith('/index.html');
+        htmlPath && (
+            request.mode === 'navigate' ||
+            accept.includes('text/html') ||
+            url.pathname.endsWith('/') ||
+            url.pathname.endsWith('/index.html')
+        );
 
     if (isNavigation) {
         event.respondWith(handleNavigationRequest(event));
+        return;
+    }
+
+    if (url.pathname.toLowerCase().endsWith('.pdf')) {
+        event.respondWith(handleDocumentAssetRequest(event));
         return;
     }
 
@@ -216,16 +250,16 @@ self.addEventListener('push', (event) => {
         data = { body: event.data ? event.data.text() : '' };
     }
 
-    const title = data.title || 'Умные карточки';
+    const title = data?.title || 'Умные карточки';
     const iconUrl = resolveScopeUrl('./icon.png');
     const options = {
-        body: data.body || 'Пора повторить карточки и продлить огонёк!',
+        body: data?.body || 'Пора повторить карточки и продлить огонёк!',
         icon: iconUrl,
         badge: iconUrl,
-        tag: data.tag || 'smart-cards-push',
-        renotify: Boolean(data.renotify),
+        tag: data?.tag || 'smart-cards-push',
+        renotify: Boolean(data?.renotify),
         data: {
-            url: data.url || './'
+            url: data?.url || './'
         }
     };
 
@@ -234,10 +268,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const rawUrl = event.notification && event.notification.data && event.notification.data.url
-        ? event.notification.data.url
-        : './';
-    const targetUrl = resolveScopeUrl(rawUrl);
+    const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || './';
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
             for (const client of clients) {
