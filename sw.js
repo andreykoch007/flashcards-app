@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-cards-cache-v1.4.2';
+const CACHE_NAME = 'smart-cards-cache-v1.5.0';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [

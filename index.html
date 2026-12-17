@@ -523,6 +523,179 @@
         .tab-slide-in-left {
             animation: tabSlideInLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        /* ==================== БОКОВОЕ МЕНЮ (DRAWER) И ОБУЧЕНИЕ ==================== */
+        .sc-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            background: rgba(2, 6, 23, 0.56);
+            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+        .sc-drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .sc-drawer-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 48;
+            width: min(320px, 86vw);
+            background-color: var(--sc-modal-bg);
+            border-right: 1px solid var(--sc-border);
+            -webkit-backdrop-filter: var(--sc-glass-blur);
+            backdrop-filter: var(--sc-glass-blur);
+            box-shadow: var(--sc-modal-shadow);
+            transform: translateX(-104%);
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        .sc-drawer-panel.open {
+            transform: translateX(0);
+        }
+        .sc-drawer-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--sc-muted);
+            padding: 0 10px;
+            margin-bottom: 6px;
+        }
+        .sc-drawer-item {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 10px;
+            border-radius: 14px;
+            text-align: left;
+            color: var(--sc-text);
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+        .sc-drawer-item:hover {
+            background-color: var(--sc-surface-2);
+        }
+        .sc-drawer-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background-color: var(--sc-surface-2);
+            border: 1px solid var(--sc-border-subtle);
+            color: var(--sc-accent-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sc-drawer-divider {
+            border-top: 1px solid var(--sc-border-subtle);
+        }
+        .sc-drawer-sub {
+            font-size: 11px;
+            line-height: 1.3;
+            color: var(--sc-muted);
+            margin-top: 1px;
+        }
+        .sc-onb-dialog {
+            max-width: 34rem;
+        }
+        .sc-onb-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .sc-onb-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        @media (min-width: 560px) {
+            .sc-onb-grid-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .sc-onb-grid-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .sc-onb-card {
+            background-color: var(--sc-surface);
+            border: 1px solid var(--sc-border);
+            border-radius: 14px;
+            padding: 11px 12px;
+            text-align: left;
+        }
+        .sc-onb-step-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
+            background-color: var(--sc-accent-soft);
+            color: var(--sc-accent-text);
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sc-onb-flip-wrap {
+            min-height: 118px;
+            perspective: 900px;
+            -webkit-perspective: 900px;
+        }
+        .sc-onb-flip-inner {
+            position: relative;
+            width: 100%;
+            min-height: 118px;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .sc-onb-flip-inner.flipped {
+            transform: rotateY(180deg);
+            -webkit-transform: rotateY(180deg);
+        }
+        .sc-onb-flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .sc-onb-flip-back {
+            transform: rotateY(180deg);
+            -webkit-transform: rotateY(180deg);
+        }
+        .sc-onb-week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .sc-onb-day-cell {
+            border-radius: 10px;
+            padding: 6px 2px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid var(--sc-border-subtle);
+            background-color: var(--sc-surface);
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -537,19 +710,19 @@
     <!-- ==================== ШАПКА ПРИЛОЖЕНИЯ ==================== -->
     <header class="sticky top-0 z-30 sc-header">
         <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl sc-btn-primary flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="openAppDrawer()" id="header-menu-btn" class="w-10 h-10 rounded-xl sc-btn-secondary flex items-center justify-center shrink-0 transition-colors cursor-pointer" data-i18n-title="drawer.openAria" data-i18n-aria="drawer.openAria" title="Открыть меню и настройки" aria-label="Открыть меню и настройки" aria-expanded="false" aria-controls="app-drawer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
                     </svg>
-                </div>
+                </button>
                 <div class="flex flex-col justify-center min-w-0">
                     <span id="header-decks-count" class="text-xs sm:text-sm font-bold leading-tight whitespace-nowrap">Колод: 0</span>
                     <p id="header-cards-count" class="text-[11px] sm:text-xs sc-text-muted font-medium leading-tight whitespace-nowrap">Карточек: 0</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <!-- Кнопка огонька -->
                 <button onclick="openStreakModal()" id="header-streak-btn" class="relative px-2.5 py-2 rounded-xl sc-btn-secondary transition-colors inline-flex items-center gap-1 shrink-0" title="Огонёк активности" aria-label="Огонёк активности">
                     <svg id="header-streak-progress-svg" class="pointer-events-none absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
@@ -577,39 +750,19 @@
                     <span id="header-streak-count" class="text-xs font-bold tabular-nums leading-none">0</span>
                 </button>
 
+                <!-- Кнопка обратной связи (почта) -->
+                <button onclick="openFeedbackModal()" id="header-feedback-btn" class="w-10 h-10 rounded-xl sc-btn-secondary flex items-center justify-center transition-colors shrink-0" data-i18n-title="header.feedbackTitle" data-i18n-aria="header.feedbackTitle" title="Обратная связь" aria-label="Обратная связь">
+                    <svg class="w-5 h-5 sc-text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </button>
+
                 <!-- Кнопка настройки API-ключа и прокси -->
-                <button onclick="openApiKeyModal()" id="header-api-btn" class="relative p-2.5 rounded-xl sc-btn-secondary transition-colors shrink-0" title="Настроить API-ключ Gemini и прокси Cloudflare" aria-label="Настроить API-ключ">
-                    <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 sc-text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button onclick="openApiKeyModal()" id="header-api-btn" class="relative w-10 h-10 rounded-xl sc-btn-secondary flex items-center justify-center transition-colors shrink-0" title="Настроить API-ключ Gemini и прокси Cloudflare" aria-label="Настроить API-ключ">
+                    <svg class="w-5 h-5 sc-text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                     </svg>
                     <span id="api-status-dot" class="absolute w-2 h-2 rounded-full bg-amber-400" style="top: 6px; right: 6px;"></span>
-                </button>
-
-                <!-- Быстрое переключение языка -->
-                <button onclick="toggleLanguage()" id="header-lang-btn" class="px-2.5 py-2 rounded-xl sc-btn-secondary text-xs font-bold tracking-wide transition-colors shrink-0" data-i18n-title="header.langTitle" data-i18n-aria="header.langTitle" title="Переключить язык (RU / EN)" aria-label="Переключить язык">
-                    RU
-                </button>
-
-                <!-- Кнопка оформления (тема, расцветка, язык) -->
-                <button onclick="openAppearanceModal()" id="header-appearance-btn" class="p-2.5 rounded-xl sc-btn-secondary transition-colors shrink-0" data-i18n-title="header.appearanceTitle" data-i18n-aria="header.appearanceTitle" title="Оформление: тема, палитра и язык" aria-label="Оформление">
-                    <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 sc-text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-                    </svg>
-                </button>
-
-                <!-- Кнопка обучения (на широких экранах) -->
-                <button onclick="openOnboardingModal(0)" id="header-help-btn" class="hidden sm:inline-flex p-2.5 rounded-xl sc-btn-secondary transition-colors shrink-0" data-i18n-title="header.helpTitle" data-i18n-aria="header.helpTitle" title="Обучение: как пользоваться" aria-label="Обучение">
-                    <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 sc-text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </button>
-
-                <!-- Кнопка обратной связи -->
-                <button onclick="openFeedbackModal()" id="header-feedback-btn" class="px-2.5 sm:px-3 py-2 rounded-xl sc-btn-tint text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0" data-i18n-title="header.feedbackTitle" data-i18n-aria="header.feedbackTitle" title="Обратная связь" aria-label="Обратная связь">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    <span class="hidden sm:inline" data-i18n="header.feedbackBtn">Написать</span>
                 </button>
             </div>
         </div>
@@ -640,6 +793,125 @@
             </div>
         </nav>
     </header>
+
+    <!-- ==================== БОКОВОЕ МЕНЮ (СЛЕВА) ==================== -->
+    <div id="app-drawer-backdrop" class="sc-drawer-backdrop" onclick="closeAppDrawer()" aria-hidden="true"></div>
+    <aside id="app-drawer" class="sc-drawer-panel" role="dialog" aria-modal="true" aria-hidden="true" data-i18n-aria="drawer.menuAria" aria-label="Меню приложения">
+        <div class="px-4 py-4 sc-border-t flex items-center justify-between gap-3" style="border-top: none; border-bottom: 1px solid var(--sc-border-subtle);">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="./icon.png" alt="" class="w-9 h-9 rounded-xl shrink-0 border border-slate-200 dark:border-slate-700">
+                <div class="min-w-0">
+                    <div class="text-sm font-bold leading-tight truncate" data-i18n="brandName">Умные карточки</div>
+                    <div id="drawer-version-label" class="sc-drawer-sub">v1.5.0</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeAppDrawer()" class="w-9 h-9 rounded-xl sc-btn-secondary flex items-center justify-center shrink-0 cursor-pointer" data-i18n-aria="common.close" aria-label="Закрыть">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="px-3 py-4 flex-1 flex flex-col gap-4">
+            <!-- Настройки -->
+            <div>
+                <div class="sc-drawer-section-label" data-i18n="drawer.sectionSettings">Настройки</div>
+                <div class="flex flex-col gap-1">
+                    <button type="button" onclick="closeAppDrawer(); openAppearanceModal();" class="sc-drawer-item cursor-pointer">
+                        <span class="sc-drawer-item-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.appearanceTitle">Оформление и язык</span>
+                            <span id="drawer-appearance-sub" class="block sc-drawer-sub truncate" data-i18n="drawer.appearanceSub">Тема, расцветка и язык интерфейса</span>
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="closeAppDrawer(); openApiKeyModal();" class="sc-drawer-item cursor-pointer">
+                        <span class="sc-drawer-item-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.apiTitle">API-ключ и прокси ИИ</span>
+                            <span id="drawer-api-status" class="block sc-drawer-sub truncate" data-i18n="drawer.apiMissingSub">Не настроен · можно без ключа</span>
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="closeAppDrawer(); openStreakModal();" class="sc-drawer-item cursor-pointer">
+                        <span class="sc-drawer-item-icon" style="color: #ea580c;">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.75 2.35c.35.95.65 2.02.45 3.12-.17.95-.73 1.76-1.15 2.4-.28.43-.07.98.42 1.07.72.14 1.56-.05 2.25-.66.6-.53.95-1.26 1.06-2.06.05-.34.47-.49.73-.26 1.85 1.67 3.24 4.1 3.24 6.96 0 4.42-3.44 7.83-7.75 7.83S4.25 17.34 4.25 12.92c0-2.76 1.24-5.22 3.16-6.98 1.59-1.46 3.55-2.66 4.71-3.82.22-.22.54-.04.63.23z"/></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.streakTitle">Огонёк и напоминания</span>
+                            <span id="drawer-streak-status" class="block sc-drawer-sub truncate" data-i18n="drawer.streakSub">Календарь, заморозки и время ЧЧ:ММ</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Помощь и проект -->
+            <div>
+                <div class="sc-drawer-section-label" data-i18n="drawer.sectionHelp">Справка и проект</div>
+                <div class="flex flex-col gap-1">
+                    <button type="button" onclick="closeAppDrawer(); openOnboardingModal(0);" class="sc-drawer-item cursor-pointer">
+                        <span class="sc-drawer-item-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.tutorialTitle">Обучение и гайд по ИИ</span>
+                            <span class="block sc-drawer-sub truncate" data-i18n="drawer.tutorialSub">С ключом Gemini и бесплатно без ключа</span>
+                        </span>
+                    </button>
+
+                    <a href="./promo.html" class="sc-drawer-item">
+                        <span class="sc-drawer-item-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.promoTitle">О проекте и APK</span>
+                            <span class="block sc-drawer-sub truncate" data-i18n="drawer.promoSub">Промо-сайт, iPhone Safari и Android APK</span>
+                        </span>
+                    </a>
+
+                    <button type="button" onclick="closeAppDrawer(); openFeedbackModal();" class="sc-drawer-item cursor-pointer">
+                        <span class="sc-drawer-item-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.feedbackTitle">Обратная связь</span>
+                            <span class="block sc-drawer-sub truncate" data-i18n="drawer.feedbackSub">Идеи, ошибки и отзывы на почту</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Нижний информационный и юридический блок -->
+            <div class="mt-auto pt-3 sc-drawer-divider flex flex-col gap-1">
+                <a href="./privacy-policy.pdf" target="_blank" rel="noopener noreferrer" class="sc-drawer-item">
+                    <span class="sc-drawer-item-icon">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-xs font-semibold leading-tight" data-i18n="drawer.privacyPdfTitle">Политика конфиденциальности</span>
+                        <span class="block sc-drawer-sub truncate" data-i18n="drawer.privacyPdfSub">Обработка и хранение данных</span>
+                    </span>
+                </a>
+
+                <button type="button" onclick="closeAppDrawer(); openLegalModal('terms');" class="sc-drawer-item cursor-pointer">
+                    <span class="sc-drawer-item-icon">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block text-xs font-semibold leading-tight" data-i18n="drawer.termsTitle">Условия использования (оферта)</span>
+                        <span class="block sc-drawer-sub truncate" data-i18n="drawer.termsSub">Правила сервиса и контакты</span>
+                    </span>
+                </button>
+
+                <div class="px-3 pt-2 pb-2 text-[11px] sc-text-muted flex items-center justify-between gap-2">
+                    <span id="drawer-brand-version">Умные карточки · v1.5.0</span>
+                    <span>ad.kocheshkov@gmail.com</span>
+                </div>
+            </div>
+        </div>
+    </aside>
 
     <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
     <main id="app-main" class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 flex flex-col overflow-x-hidden">
@@ -1345,20 +1617,6 @@
             </div>
         </div>
 
-        <!-- Подвал с рабочими документами -->
-        <div class="mt-auto pt-6">
-            <footer id="app-footer" class="pt-4 pb-2 sc-border-t flex flex-wrap items-center justify-between gap-2 text-[11px] sc-text-muted">
-                <span id="footer-brand-version">Умные карточки · v1.4.2</span>
-                <nav class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <a href="./promo.html" class="hover:underline sc-text-muted" data-i18n="footer.promo">О проекте и APK</a>
-                    <button type="button" onclick="openOnboardingModal(0)" class="hover:underline sc-text-muted" data-i18n="footer.tutorial">Обучение</button>
-                    <button type="button" onclick="openLegalModal('privacy')" class="hover:underline sc-text-muted" data-i18n="footer.privacy">Политика данных</button>
-                    <button type="button" onclick="openLegalModal('terms')" class="hover:underline sc-text-muted" data-i18n="footer.terms">Условия (оферта)</button>
-                    <button type="button" onclick="openFeedbackModal()" class="hover:underline sc-text-muted" data-i18n="footer.feedback">Обратная связь</button>
-                </nav>
-            </footer>
-        </div>
-
     </main>
 
     <!-- ==================== МОДАЛЬНОЕ ОКНО: НАСТРОЙКА API-КЛЮЧА GEMINI И ПРОКСИ CLOUDFLARE ==================== -->
@@ -1592,7 +1850,7 @@
                     </div>
                     <div class="min-w-0">
                         <h3 class="text-lg font-bold leading-tight" data-i18n="feedback.title">Обратная связь</h3>
-                        <p class="text-[11px] sc-text-muted" id="feedback-version-sub" data-i18n="feedback.subtitle">Умные карточки · Версия 1.4.2</p>
+                        <p class="text-[11px] sc-text-muted" id="feedback-version-sub" data-i18n="feedback.subtitle">Умные карточки · Версия 1.5.0</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modal-feedback')" class="p-2 rounded-xl sc-text-muted hover:opacity-80 shrink-0" data-i18n-aria="common.close" aria-label="Закрыть">
@@ -1951,22 +2209,13 @@
         </div>
     </div>
 
-    <!-- ==================== МОДАЛЬНОЕ ОКНО: ПОЛИТИКА ДАННЫХ И ОФЕРТА ==================== -->
+    <!-- ==================== МОДАЛЬНОЕ ОКНО: ОФЕРТА ==================== -->
     <div id="modal-legal" onclick="if (event.target === this) closeModal('modal-legal')" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="sc-modal-panel w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-3">
-                <h3 class="text-lg font-bold leading-tight" data-i18n="legal.modalTitle">Документы и хранение данных</h3>
+                <h3 class="text-lg font-bold leading-tight" data-i18n="legal.modalTitle">Условия использования (оферта)</h3>
                 <button onclick="closeModal('modal-legal')" class="p-2 rounded-xl sc-text-muted hover:opacity-80 shrink-0" data-i18n-aria="common.close" aria-label="Закрыть">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5 sc-nav-rail p-1 rounded-xl">
-                <button type="button" id="legal-tab-privacy" onclick="switchLegalTab('privacy')" class="py-2 px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="footer.privacy">
-                    Политика данных
-                </button>
-                <button type="button" id="legal-tab-terms" onclick="switchLegalTab('terms')" class="py-2 px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="footer.terms">
-                    Условия (оферта)
                 </button>
             </div>
 
@@ -1982,11 +2231,11 @@
 
     <!-- ==================== МОДАЛЬНОЕ ОКНО: ОБУЧЕНИЕ ДЛЯ НОВЫХ ПОЛЬЗОВАТЕЛЕЙ ==================== -->
     <div id="modal-onboarding" onclick="if (event.target === this) closeOnboardingModal()" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="sc-modal-panel w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 space-y-3.5 max-h-[92vh] overflow-y-auto">
+        <div class="sc-modal-panel sc-onb-dialog w-full rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 space-y-3.5 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span id="onboarding-step-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full sc-btn-tint text-[11px] font-bold shrink-0">1 / 4</span>
-                    <h3 class="text-base sm:text-lg font-bold leading-snug" data-i18n="onboarding.modalTitle">Как пользоваться</h3>
+                    <span id="onboarding-step-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full sc-btn-tint text-[11px] font-bold shrink-0 tabular-nums">1 / 6</span>
+                    <h3 class="text-base sm:text-lg font-bold leading-snug" data-i18n="onboarding.modalTitle">Знакомство с приложением</h3>
                 </div>
                 <button type="button" onclick="closeOnboardingModal()" class="p-2 rounded-xl sc-text-muted hover:opacity-80 shrink-0" data-i18n-aria="common.close" aria-label="Закрыть">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2038,7 +2287,7 @@
 
     <script>
         // Версия приложения и почта для обратной связи
-        const APP_VERSION    = '1.4.2';
+        const APP_VERSION    = '1.5.0';
         const FEEDBACK_EMAIL = 'ad.kocheshkov@gmail.com';
 
         // Ключи постоянной памяти в браузере (localStorage)
@@ -2554,10 +2803,34 @@
                     resolvedDark: 'тёмная',
                     paletteToast: 'Расцветка: {name}'
                 },
+                drawer: {
+                    openAria: 'Открыть меню и настройки',
+                    menuAria: 'Боковое меню приложения',
+                    sectionSettings: 'Настройки',
+                    sectionHelp: 'Справка и проект',
+                    appearanceTitle: 'Оформление и язык',
+                    appearanceSub: 'Тема, расцветка и язык (RU / EN)',
+                    apiTitle: 'API-ключ и прокси ИИ',
+                    apiProxySub: 'Ключ подключён · прокси Cloudflare',
+                    apiDirectSub: 'Ключ подключён · прямой режим',
+                    apiMissingSub: 'Не настроен · можно без ключа',
+                    streakTitle: 'Огонёк и напоминания',
+                    streakSub: 'Календарь, заморозки и время ЧЧ:ММ',
+                    streakActiveSub: 'Серия: {days} дн. · заморозок: {freezes}',
+                    tutorialTitle: 'Обучение и гайд по ИИ',
+                    tutorialSub: 'С ключом Gemini и бесплатно без ключа',
+                    promoTitle: 'О проекте и APK',
+                    promoSub: 'Промо-сайт, iPhone Safari и Android APK',
+                    feedbackTitle: 'Обратная связь',
+                    feedbackSub: 'Идеи, ошибки и отзывы на почту',
+                    privacyPdfTitle: 'Политика конфиденциальности',
+                    privacyPdfSub: 'Обработка и хранение данных',
+                    termsTitle: 'Условия использования (оферта)',
+                    termsSub: 'Правила сервиса и контакты'
+                },
                 legal: {
-                    modalTitle: 'Документы и хранение данных',
-                    privacyHtml: '<p><b>Локальное хранение.</b> Все колоды, блоки, карточки, статистика огонька, настройки темы и языка хранятся только в памяти вашего браузера (<code>localStorage</code>) на вашем устройстве. Приложение не ведёт учётных записей и не передаёт ваши учебные материалы третьим лицам. Для общей статистики посещений без cookies используется обезличенная аналитика Cloudflare Web Analytics.</p><p><b>Использование ИИ.</b> Если вы сами включаете генерацию по API-ключу Google Gemini, текст темы отправляется в API Gemini (напрямую или через выбранный вами Cloudflare Worker). Ваш API-ключ также остаётся только на вашем устройстве.</p><p><b>Резервные копии.</b> Для переноса колод на другое устройство используйте вкладку «Обмен».</p>',
-                    termsHtml: '<p><b>Условия использования (публичная оферта).</b> Веб-приложение «Умные карточки» (v' + APP_VERSION + ') предоставляется бесплатно «как есть» для личного и учебного использования.</p><p><b>Ответственность.</b> Пользователь самостоятельно отвечает за сохранность своих карточек при очистке кэша браузера и за соблюдение лимитов собственного API-ключа Gemini.</p><p><b>Обратная связь.</b> По вопросам, предложениям и сообщениям об ошибках пишите разработчику: <b>ad.kocheshkov@gmail.com</b>.</p>'
+                    modalTitle: 'Условия использования (оферта)',
+                    termsHtml: '<p><b>Условия использования (публичная оферта).</b> Приложение «Умные карточки» (v' + APP_VERSION + ') предоставляется для личного и учебного использования.</p><p><b>Ответственность.</b> Пользователь самостоятельно хранит резервные копии колод (файл .json во вкладке «Обмен») и соблюдает квоты собственного API-ключа Gemini.</p><p><b>Оператор и поддержка.</b> Кочешков Андрей Денисович · <b>ad.kocheshkov@gmail.com</b>.</p>'
                 },
                 storageErr: 'Не удалось сохранить в память браузера',
                 createDeckFirst: 'Сначала создайте колоду',
@@ -2593,36 +2866,57 @@
                     finishCreateBtn: 'Создать колоду',
                     finishDoneBtn: 'Готово',
                     slideDotAria: 'Шаг {step}',
-                    s1LabelDeck: 'Колода',
-                    s1ValDeck: 'Английский',
-                    s1LabelBlock: 'Блоки',
-                    s1ValBlock: 'Урок 1 · Глаголы',
-                    s1LabelCard: 'Карточки',
-                    s1ValCard: 'Вопрос ↔ Ответ',
+                    s1DeckLabel: 'Колода (предмет)',
+                    s1DeckName: 'Английский язык',
+                    s1Block1: 'Модуль 1 · Неправильные глаголы',
+                    s1Block2: 'Модуль 2 · Слова к зачёту',
+                    s1CardsMeta: 'Хранение в устройстве · Офлайн',
                     s1Title: 'Собирайте темы в колоды и блоки',
-                    s1Desc: 'Разделяйте материал на удобные колоды и небольшие блоки — так проще учить по урокам или главам.',
-                    s1Tip: 'Всё хранится на вашем устройстве и работает даже без интернета.',
-                    s2InputBadge: 'Текст или фото слов',
-                    s2CountBadge: 'Авто-подсчёт',
-                    s2OutBadge: 'Готово за 5 сек',
-                    s2Title: 'Создавайте карточки с нейросетью или по фото',
-                    s2Desc: 'Во вкладке «Генератор» введите тему, вставьте конспект или прикрепите фото со списком слов — ИИ сам определит нужное количество карточек.',
-                    s2Tip: 'Можно пользоваться бесплатно без ключа («Через любой чат») или по API-ключу Gemini.',
-                    s3PromptTap: 'Нажмите на карточку, чтобы перевернуть:',
-                    s3QuestionBadge: 'ВОПРОС',
-                    s3AnswerBadge: 'ОТВЕТ',
-                    s3SampleQ: 'Apple',
-                    s3SampleA: 'Яблоко',
-                    s3Title: 'Учите с переворотом и повторением сложных',
-                    s3Desc: 'Переворачивайте карточки одним нажатием, отмечайте трудные звёздочкой, включайте фильтр «Только сложные» и меняйте местами вопрос и ответ.',
-                    s3Tip: 'В Редакторе можно быстро поправить любую карточку или вставить список текстом.',
-                    s4StreakTitle: '10 карточек в день',
-                    s4StreakSub: 'Огонёк + заморозки каждые 7 дней',
-                    s4ShareTitle: 'Обмен с друзьями',
-                    s4ShareSub: 'Word (.docx), текст (.txt) или код',
-                    s4Title: 'Держите ритм с огоньком и делитесь колодами',
-                    s4Desc: 'Занимайтесь по 10 карточек (или целый блок) в день, настраивайте удобное время напоминаний и отправляйте готовые колоды одноклассникам и друзьям.',
-                    s4Tip: 'Вернуться к этому обучению всегда можно через кнопку «Обучение» внизу или «?» вверху.'
+                    s1Desc: 'Делите большой предмет на отдельные колоды и короткие блоки. Перед контрольной можно повторять только нужный модуль или сразу всю колоду.',
+                    s1Tip: 'Все данные остаются у вас в браузере или APK — карточки открываются в метро, самолёте и без регистрации.',
+                    s2Step1Title: 'Введите тему',
+                    s2Step1Desc: 'Напишите тему, вставьте текст конспекта или прикрепите фото.',
+                    s2Step2Title: 'Скопируйте промпт',
+                    s2Step2Desc: 'Нажмите на ChatGPT, DeepSeek, Алису или Google AI — запрос скопируется сам.',
+                    s2Step3Title: 'Вставьте ответ',
+                    s2Step3Desc: 'Скопируйте ответ ИИ и нажмите «Вставить» — карточки создадутся сами.',
+                    s2Title: 'ИИ без API-ключа: через любой бесплатный чат',
+                    s2Desc: 'Не нужно ничего регистрировать или вводить ключи. В режиме «Через любой чат» приложение само составляет строгий запрос формата Вопрос :: Ответ — просто отправьте его в привычный чат (фото прикрепите уже там) и вставьте готовый список.',
+                    s2Tip: 'Это полностью бесплатно и работает с любым ИИ-чатом даже при отсутствии личного API-ключа.',
+                    s3Card1Title: 'Бесплатный ключ Gemini',
+                    s3Card1Desc: 'Оформляется за 1 минуту в Google AI Studio и сохраняется только на вашем устройстве.',
+                    s3Card2Title: 'В РФ без VPN',
+                    s3Card2Desc: 'Встроенный прокси Cloudflare Worker уже настроен — запросы идут напрямую из приложения.',
+                    s3Card3Title: 'Фото и режим «Авто»',
+                    s3Card3Desc: 'Загрузите фото страницы словаря или тетради — Gemini сам определит точное число карточек.',
+                    s3SetupKeyBtn: 'Открыть настройку API-ключа',
+                    s3Title: 'ИИ по API-ключу Gemini: в 1 клик и по фото',
+                    s3Desc: 'Подключите бесплатный ключ в Google AI Studio один раз — и карточки будут создаваться сразу внутри приложения, даже по снимку учебника. При высокой нагрузке сработает резервная модель Flash-Lite.',
+                    s3Tip: 'Нажать кнопку с ключом в шапке можно в любой момент — прокси Cloudflare уже вшит.',
+                    s4PromptTap: 'Нажмите на карточку, чтобы перевернуть:',
+                    s4QuestionBadge: 'ВОПРОС',
+                    s4AnswerBadge: 'ОТВЕТ',
+                    s4SampleQ: 'Photosynthesis',
+                    s4SampleA: 'Фотосинтез — образование органики на свету',
+                    s4ChipStar: '★ Отметка «Сложное»',
+                    s4ChipSwap: 'Вопрос ↔ Ответ',
+                    s4ChipShuffle: 'Перемешать порядок',
+                    s4Title: 'Тренажёр с переворотом и фильтром сложных',
+                    s4Desc: 'Переворачивайте карточки касанием или свайпом, отмечайте трудные звёздочкой и включайте режим «Только сложные», меняйте стороны местами и перемешивайте порядок.',
+                    s4Tip: 'Быстро поправить карточку или вставить целый список строками можно во вкладке «Редактор».',
+                    s5StreakCount: 'Огонёк: 7 дней подряд',
+                    s5FreezeBadge: 'Заморозки: 2/3',
+                    s5GoalRow: 'Цель дня: 10 карточек или 1 завершённый блок · Напоминание 20:00',
+                    s5Title: 'Огонёк активности, заморозки и Push',
+                    s5Desc: 'Проходите 10 карточек (или весь выбранный блок) в день, чтобы продлить серию. За каждые 7 дней даётся заморозка (до 3), которая спасёт огонёк при случайном пропуске.',
+                    s5Tip: 'Укажите удобное время напоминания (ЧЧ:ММ) — фоновые Push-уведомления придут даже при закрытом приложении.',
+                    s6DocxTitle: 'Word (.docx), .txt и код',
+                    s6DocxSub: 'Отправляйте колоду одноклассникам и учителям в один клик.',
+                    s6BackupTitle: 'Полная копия (.json)',
+                    s6BackupSub: 'Переносит все колоды, огонёк, заморозки и настройки в другой браузер или APK.',
+                    s6Title: 'Делитесь колодами и переносите прогресс',
+                    s6Desc: 'Во вкладке «Обмен» любую колоду можно скачать таблицей Word или загрузить от друга. А файл .json сохранит весь ваш прогресс при смене телефона или переходе в Android APK.',
+                    s6Tip: 'Вернуться к этому обучению всегда можно через боковое меню слева → «Обучение».'
                 }
             },
             en: {
@@ -3101,10 +3395,34 @@
                     resolvedDark: 'dark',
                     paletteToast: 'Palette: {name}'
                 },
+                drawer: {
+                    openAria: 'Open menu and settings',
+                    menuAria: 'App sidebar menu',
+                    sectionSettings: 'Settings',
+                    sectionHelp: 'Help & Project',
+                    appearanceTitle: 'Appearance & Language',
+                    appearanceSub: 'Theme, palette, and language (RU / EN)',
+                    apiTitle: 'AI API Key & Proxy',
+                    apiProxySub: 'Key connected · Cloudflare proxy',
+                    apiDirectSub: 'Key connected · direct mode',
+                    apiMissingSub: 'Not set · free no-key mode available',
+                    streakTitle: 'Streak & Reminders',
+                    streakSub: 'Calendar, freezes, and HH:MM alert',
+                    streakActiveSub: 'Streak: {days} d. · freezes: {freezes}',
+                    tutorialTitle: 'Tutorial & AI Guide',
+                    tutorialSub: 'How to use AI with or without a key',
+                    promoTitle: 'About & APK',
+                    promoSub: 'Promo page, iPhone Safari, and Android APK',
+                    feedbackTitle: 'Feedback',
+                    feedbackSub: 'Ideas, bug reports, or questions via email',
+                    privacyPdfTitle: 'Privacy Policy',
+                    privacyPdfSub: 'Data handling & storage',
+                    termsTitle: 'Terms of Use',
+                    termsSub: 'Service rules and operator contact'
+                },
                 legal: {
-                    modalTitle: 'Data Policy & Terms',
-                    privacyHtml: '<p><b>Local storage only.</b> All decks, blocks, cards, streak history, language, and theme settings are stored solely inside your browser (<code>localStorage</code>) on your device. This app requires no user accounts and never shares your study content; anonymous, cookie-free visit counts are collected via Cloudflare Web Analytics.</p><p><b>AI generation.</b> When you explicitly use Gemini with your own API key, your topic text is sent to the Google Gemini API (directly or via the Cloudflare Worker you selected). Your API key never leaves your device except in those API requests.</p><p><b>Backups.</b> Use the Share tab to export or transfer your decks.</p>',
-                    termsHtml: '<p><b>Terms of Use.</b> Smart Cards (v' + APP_VERSION + ') is provided free of charge "as is" for personal and educational study.</p><p><b>Responsibility.</b> You are responsible for backing up your decks before clearing browser storage and for managing your own Gemini API key quota.</p><p><b>Contact.</b> Send questions or bug reports to <b>ad.kocheshkov@gmail.com</b>.</p>'
+                    modalTitle: 'Terms of Use',
+                    termsHtml: '<p><b>Terms of Use.</b> Smart Cards (v' + APP_VERSION + ') is provided for personal and educational study.</p><p><b>Responsibility.</b> You are responsible for backing up your decks (.json file in Share) and managing your own Gemini API key quota.</p><p><b>Operator & Contact.</b> Andrey Kocheshkov · <b>ad.kocheshkov@gmail.com</b>.</p>'
                 },
                 storageErr: 'Could not save to browser storage',
                 createDeckFirst: 'Create a deck first',
@@ -3140,36 +3458,57 @@
                     finishCreateBtn: 'Create deck',
                     finishDoneBtn: 'Done',
                     slideDotAria: 'Step {step}',
-                    s1LabelDeck: 'Deck',
-                    s1ValDeck: 'Spanish',
-                    s1LabelBlock: 'Blocks',
-                    s1ValBlock: 'Unit 1 · Verbs',
-                    s1LabelCard: 'Cards',
-                    s1ValCard: 'Question ↔ Answer',
+                    s1DeckLabel: 'Deck (Subject)',
+                    s1DeckName: 'Spanish',
+                    s1Block1: 'Unit 1 · Irregular Verbs',
+                    s1Block2: 'Unit 2 · Exam Words',
+                    s1CardsMeta: 'Stored on device · Offline',
                     s1Title: 'Organize topics into decks and blocks',
-                    s1Desc: 'Split large subjects into decks and bite-sized blocks so it is easy to review one chapter or lesson at a time.',
-                    s1Tip: 'Everything stays on your device and works offline anytime.',
-                    s2InputBadge: 'Topic or word photo',
-                    s2CountBadge: 'Auto count',
-                    s2OutBadge: 'Ready in seconds',
-                    s2Title: 'Generate cards from text or a photo',
-                    s2Desc: 'In the Generator tab, enter a topic, paste notes, or attach a photo of a word list — AI detects how many cards are needed.',
-                    s2Tip: 'Works for free without an API key ("Via any chat") or directly with your Gemini key.',
-                    s3PromptTap: 'Tap the card below to flip it:',
-                    s3QuestionBadge: 'QUESTION',
-                    s3AnswerBadge: 'ANSWER',
-                    s3SampleQ: 'Apple',
-                    s3SampleA: 'Manzana',
-                    s3Title: 'Flip cards and focus on tough ones',
-                    s3Desc: 'Tap any card to reveal the answer, star tricky ones for "Hard only" review, swap Question/Answer order, or shuffle.',
-                    s3Tip: 'Use the Editor tab to tweak cards or bulk-import lists.',
-                    s4StreakTitle: '10 cards a day',
-                    s4StreakSub: 'Streak flame + freezes every 7 days',
-                    s4ShareTitle: 'Share with friends',
-                    s4ShareSub: 'Word (.docx), text (.txt), or code',
-                    s4Title: 'Keep your streak lit and share decks',
-                    s4Desc: 'Study 10 cards (or finish a block) daily, pick your reminder time, and export decks for friends as Word, text, or a quick code.',
-                    s4Tip: 'You can reopen this guide anytime from the Tutorial link in the footer or "?" in the header.'
+                    s1Desc: 'Split large subjects into decks and bite-sized blocks. Review a single chapter before a quiz or study the entire deck anytime.',
+                    s1Tip: 'Everything stays on your device and works offline without an account.',
+                    s2Step1Title: 'Enter topic',
+                    s2Step1Desc: 'Type any subject, paste class notes, or pick an option.',
+                    s2Step2Title: 'Copy prompt',
+                    s2Step2Desc: 'Tap ChatGPT, DeepSeek, or Google AI — the prompt copies automatically.',
+                    s2Step3Title: 'Paste answer',
+                    s2Step3Desc: 'Copy the AI reply and hit Paste — cards are created in one click.',
+                    s2Title: 'AI without an API key: use any free chat',
+                    s2Desc: 'No API key or setup needed. In "Via any chat" mode, the app builds a strict Question :: Answer prompt for you — paste it into any AI chat (attach photos inside that chat) and import the reply straight back.',
+                    s2Tip: '100% free and works with any AI assistant right away.',
+                    s3Card1Title: 'Free Gemini API key',
+                    s3Card1Desc: 'Takes 1 minute in Google AI Studio and stays strictly on your device.',
+                    s3Card2Title: 'Built-in Cloudflare proxy',
+                    s3Card2Desc: 'Works smoothly out of the box even where direct Google API access is restricted.',
+                    s3Card3Title: 'Textbook photos & Auto count',
+                    s3Card3Desc: 'Attach a photo of a word list — Gemini counts every item and generates exact cards.',
+                    s3SetupKeyBtn: 'Open API Key Settings',
+                    s3Title: 'AI with Gemini API key: 1-tap & photo scan',
+                    s3Desc: 'Connect your free Google AI Studio key once to generate cards directly inside the app — including from photos of books or notebooks, with automatic Flash-Lite fallback.',
+                    s3Tip: 'Tap the key icon in the top bar anytime to configure or test your connection.',
+                    s4PromptTap: 'Tap the card below to flip it:',
+                    s4QuestionBadge: 'QUESTION',
+                    s4AnswerBadge: 'ANSWER',
+                    s4SampleQ: 'Photosynthesis',
+                    s4SampleA: 'Light-driven synthesis of organic nutrients',
+                    s4ChipStar: '★ Mark Hard',
+                    s4ChipSwap: 'Question ↔ Answer',
+                    s4ChipShuffle: 'Shuffle order',
+                    s4Title: 'Flip cards and drill tough ones',
+                    s4Desc: 'Tap or swipe to flip cards, star hard ones to focus with "Hard only", swap Question/Answer sides, and shuffle the deck.',
+                    s4Tip: 'Use the Editor tab to tweak cards or bulk-import text lists offline.',
+                    s5StreakCount: 'Streak: 7 days in a row',
+                    s5FreezeBadge: 'Freezes: 2/3',
+                    s5GoalRow: 'Daily goal: 10 cards or 1 block · Reminder 20:00',
+                    s5Title: 'Daily streak, freezes & Push alerts',
+                    s5Desc: 'Review 10 cards (or finish 1 block) daily to light your streak. Earn 1 freeze every 7 active days (max 3) to protect your run on busy days.',
+                    s5Tip: 'Set your exact reminder time (HH:MM) to receive background Push alerts.',
+                    s6DocxTitle: 'Word (.docx), .txt & code',
+                    s6DocxSub: 'Send any deck to classmates or students in one tap.',
+                    s6BackupTitle: 'Full Backup (.json)',
+                    s6BackupSub: 'Moves all decks, streak history, freezes, and settings to another browser or APK.',
+                    s6Title: 'Share decks and transfer your progress',
+                    s6Desc: 'In the Share tab, export decks as clean Word tables or import files from friends. Download a .json backup anytime when switching phones or moving to Android APK.',
+                    s6Tip: 'Reopen this tour anytime from the left sidebar menu → Tutorial.'
                 }
             }
         };
@@ -3226,14 +3565,16 @@
                 el.setAttribute('aria-label', t(key));
             });
 
-            const langBtn = getEl('header-lang-btn');
-            if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+            const drawerVer = getEl('drawer-version-label');
+            if (drawerVer) drawerVer.textContent = `v${APP_VERSION}`;
 
-            const footerVer = getEl('footer-brand-version');
-            if (footerVer) footerVer.textContent = t('footer.brandVersion', { version: APP_VERSION });
+            const drawerBrandVer = getEl('drawer-brand-version');
+            if (drawerBrandVer) drawerBrandVer.textContent = t('footer.brandVersion', { version: APP_VERSION });
 
             const fbVer = getEl('feedback-version-sub');
             if (fbVer) fbVer.textContent = t('feedback.subtitle', { version: APP_VERSION });
+
+            updateDrawerStatusLabels();
 
             // Сбрасываем кэшированные сигнатуры селекторов, чтобы перерисовать локализованные пункты («Все блоки» и т.п.)
             ['study-block-select', 'editor-block-select'].forEach(id => {
@@ -3327,12 +3668,128 @@
             setupOfflineStatusIndicator();
             setupPWAInstallPrompt();
             setupTabSwipeNavigation();
+            setupDrawerGestures();
             registerServiceWorker();
             renderAll();
             switchTab(uiState.activeTab || (appData.decks.length === 0 ? 'decks' : 'study'), false);
             setupOnboardingSwipe();
             if (shouldShowFirstVisitOnboarding()) {
                 openOnboardingModal(0);
+            }
+        }
+
+        // ==================== БОКОВОЕ МЕНЮ (DRAWER) ====================
+        function isAppDrawerOpen() {
+            const drawer = document.getElementById('app-drawer');
+            return Boolean(drawer && drawer.classList.contains('open'));
+        }
+
+        function openAppDrawer() {
+            const drawer = document.getElementById('app-drawer');
+            const backdrop = document.getElementById('app-drawer-backdrop');
+            const menuBtn = document.getElementById('header-menu-btn');
+            if (!drawer || !backdrop) return;
+            updateDrawerStatusLabels();
+            drawer.classList.add('open');
+            backdrop.classList.add('open');
+            drawer.setAttribute('aria-hidden', 'false');
+            backdrop.setAttribute('aria-hidden', 'false');
+            if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAppDrawer() {
+            const drawer = document.getElementById('app-drawer');
+            const backdrop = document.getElementById('app-drawer-backdrop');
+            const menuBtn = document.getElementById('header-menu-btn');
+            if (!drawer || !backdrop) return;
+            drawer.classList.remove('open');
+            backdrop.classList.remove('open');
+            drawer.setAttribute('aria-hidden', 'true');
+            backdrop.setAttribute('aria-hidden', 'true');
+            if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        function toggleAppDrawer() {
+            if (isAppDrawerOpen()) closeAppDrawer();
+            else openAppDrawer();
+        }
+
+        function updateDrawerStatusLabels() {
+            const apiEl = document.getElementById('drawer-api-status');
+            if (apiEl) {
+                const hasKey = Boolean(typeof getSavedApiKey === 'function' ? getSavedApiKey() : safeStorageGet(STORAGE_KEY_API_KEY));
+                const proxyUrl = typeof getSavedProxyUrl === 'function' ? getSavedProxyUrl() : '';
+                if (hasKey) {
+                    apiEl.textContent = proxyUrl ? t('drawer.apiProxySub') : t('drawer.apiDirectSub');
+                } else {
+                    apiEl.textContent = t('drawer.apiMissingSub');
+                }
+            }
+            const streakEl = document.getElementById('drawer-streak-status');
+            if (streakEl && typeof computeStreakStats === 'function') {
+                const st = computeStreakStats();
+                streakEl.textContent = st.currentStreak > 0
+                    ? t('drawer.streakActiveSub', { days: st.currentStreak, freezes: st.freezeCount })
+                    : t('drawer.streakSub');
+            }
+        }
+
+        function setupDrawerGestures() {
+            if (document.body.dataset.drawerBound === '1') return;
+            document.body.dataset.drawerBound = '1';
+            let edgeStartX = 0;
+            let edgeStartY = 0;
+            let trackingEdge = false;
+
+            document.addEventListener('touchstart', (e) => {
+                trackingEdge = false;
+                if (!e.touches || e.touches.length !== 1) return;
+                if (isAppDrawerOpen()) return;
+                if (document.querySelector('.fixed.inset-0[id^="modal-"]:not(.hidden)')) return;
+                const touch = e.touches[0];
+                if (touch.clientX >= 10 && touch.clientX <= 30) {
+                    edgeStartX = touch.clientX;
+                    edgeStartY = touch.clientY;
+                    trackingEdge = true;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                if (!trackingEdge) return;
+                trackingEdge = false;
+                if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                const touch = e.changedTouches[0];
+                const dx = touch.clientX - edgeStartX;
+                const dy = touch.clientY - edgeStartY;
+                if (dx > 48 && dx > Math.abs(dy) * 1.4) {
+                    openAppDrawer();
+                }
+            }, { passive: true });
+
+            const drawerEl = document.getElementById('app-drawer');
+            if (drawerEl) {
+                let closeStartX = 0;
+                let closeStartY = 0;
+                let trackingClose = false;
+                drawerEl.addEventListener('touchstart', (e) => {
+                    trackingClose = false;
+                    if (!e.touches || e.touches.length !== 1) return;
+                    closeStartX = e.touches[0].clientX;
+                    closeStartY = e.touches[0].clientY;
+                    trackingClose = true;
+                }, { passive: true });
+                drawerEl.addEventListener('touchend', (e) => {
+                    if (!trackingClose) return;
+                    trackingClose = false;
+                    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                    const dx = e.changedTouches[0].clientX - closeStartX;
+                    const dy = e.changedTouches[0].clientY - closeStartY;
+                    if (dx < -44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                        closeAppDrawer();
+                    }
+                }, { passive: true });
             }
         }
 
@@ -3471,21 +3928,16 @@
             document.getElementById('modal-appearance')?.classList.remove('hidden');
         }
 
-        function openLegalModal(tab = 'privacy') {
-            switchLegalTab(tab === 'terms' ? 'terms' : 'privacy');
+        function openLegalModal() {
+            switchLegalTab('terms');
             document.getElementById('modal-legal')?.classList.remove('hidden');
         }
 
-        function switchLegalTab(tab) {
-            currentLegalTab = tab === 'terms' ? 'terms' : 'privacy';
-            const privBtn = document.getElementById('legal-tab-privacy');
-            const termsBtn = document.getElementById('legal-tab-terms');
+        function switchLegalTab() {
+            currentLegalTab = 'terms';
             const bodyEl = document.getElementById('legal-body-content');
-
-            if (privBtn) privBtn.className = `py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${currentLegalTab === 'privacy' ? 'sc-nav-tab-active' : 'sc-nav-tab'}`;
-            if (termsBtn) termsBtn.className = `py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${currentLegalTab === 'terms' ? 'sc-nav-tab-active' : 'sc-nav-tab'}`;
             if (bodyEl) {
-                bodyEl.innerHTML = currentLegalTab === 'privacy' ? t('legal.privacyHtml') : t('legal.termsHtml');
+                bodyEl.innerHTML = t('legal.termsHtml');
             }
         }
 
@@ -3733,6 +4185,7 @@
                 }
                 if (bannerText) bannerText.textContent = t('ai.keyBannerMissing');
             }
+            updateDrawerStatusLabels();
         }
 
         function updateModalProxyBadge() {
@@ -3962,7 +4415,7 @@
             let lockedAxis = null;
 
             const hasOpenModal = () => {
-                return Boolean(document.querySelector('.fixed.inset-0[id^="modal-"]:not(.hidden)'));
+                return Boolean(document.querySelector('.fixed.inset-0[id^="modal-"]:not(.hidden)')) || isAppDrawerOpen();
             };
 
             const isSwipeBlockedTarget = (target) => {
@@ -3991,8 +4444,8 @@
                 if (isSwipeBlockedTarget(e.target)) return;
 
                 const touch = e.touches[0];
-                // Оставляем края экрана для системного жеста «Назад/Вперёд» на iOS/Android
-                if (touch.clientX < 12 || touch.clientX > window.innerWidth - 12) return;
+                // Оставляем края экрана для жеста бокового меню и системного жеста «Назад/Вперёд»
+                if (touch.clientX < 30 || touch.clientX > window.innerWidth - 14) return;
 
                 startX = touch.clientX;
                 startY = touch.clientY;
@@ -4852,6 +5305,10 @@
                 }
             }
             if (e.key === 'Escape') {
+                if (isAppDrawerOpen()) {
+                    closeAppDrawer();
+                    return;
+                }
                 closeStudyOrderMenu();
             }
         });
@@ -7178,7 +7635,7 @@
                 format: BACKUP_FORMAT_ID,
                 version: BACKUP_FORMAT_VERSION,
                 exportedAt: new Date().toISOString(),
-                appVersion: '1.4.2',
+                appVersion: APP_VERSION,
                 data: {
                     decks: Array.isArray(appData.decks) ? appData.decks : [],
                     cards: Array.isArray(appData.cards) ? appData.cards : []
@@ -7543,7 +8000,7 @@
         }
 
         // ==================== ОБУЧЕНИЕ ДЛЯ ВПЕРВЫЕ ЗАШЕДШИХ ====================
-        const ONBOARDING_TOTAL_STEPS = 4;
+        const ONBOARDING_TOTAL_STEPS = 6;
         let currentOnboardingStep = 0;
         let onboardingDemoFlipped = false;
 
@@ -7561,81 +8018,128 @@
         function buildOnboardingVisualHtml(step) {
             if (step === 0) {
                 return `
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div class="sc-surface rounded-xl p-2.5 flex items-center justify-between gap-2 sm:block text-left">
-                            <div class="text-[10px] font-bold uppercase tracking-wider sc-text-muted shrink-0">${escapeHtml(t('onboarding.s1LabelDeck'))}</div>
-                            <div class="text-xs font-bold sc-text-accent leading-snug break-words">${escapeHtml(t('onboarding.s1ValDeck'))}</div>
+                    <div class="sc-onb-card">
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-2" style="border-bottom: 1px solid var(--sc-border-subtle);">
+                            <div>
+                                <div class="text-[10px] font-bold uppercase tracking-wider sc-text-muted">${escapeHtml(t('onboarding.s1DeckLabel'))}</div>
+                                <div class="text-sm font-bold sc-text-accent">${escapeHtml(t('onboarding.s1DeckName'))}</div>
+                            </div>
+                            <span class="text-[11px] font-semibold sc-text-muted">${escapeHtml(t('onboarding.s1CardsMeta'))}</span>
                         </div>
-                        <div class="sc-surface rounded-xl p-2.5 flex items-center justify-between gap-2 sm:block text-left">
-                            <div class="text-[10px] font-bold uppercase tracking-wider sc-text-muted shrink-0">${escapeHtml(t('onboarding.s1LabelBlock'))}</div>
-                            <div class="text-xs font-bold leading-snug break-words">${escapeHtml(t('onboarding.s1ValBlock'))}</div>
-                        </div>
-                        <div class="sc-surface rounded-xl p-2.5 flex items-center justify-between gap-2 sm:block text-left">
-                            <div class="text-[10px] font-bold uppercase tracking-wider sc-text-muted shrink-0">${escapeHtml(t('onboarding.s1LabelCard'))}</div>
-                            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 leading-snug break-words">${escapeHtml(t('onboarding.s1ValCard'))}</div>
+                        <div class="sc-onb-grid-2">
+                            <div class="sc-surface-2 rounded-xl px-3 py-2 text-xs font-semibold">${escapeHtml(t('onboarding.s1Block1'))}</div>
+                            <div class="sc-surface-2 rounded-xl px-3 py-2 text-xs font-semibold">${escapeHtml(t('onboarding.s1Block2'))}</div>
                         </div>
                     </div>
                 `;
             }
             if (step === 1) {
                 return `
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div class="sc-surface rounded-xl p-2.5 flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-lg sc-btn-tint flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div class="sc-onb-grid-3">
+                        <div class="sc-onb-card flex flex-col gap-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="sc-onb-step-num">1</span>
+                                <span class="text-xs font-bold leading-snug">${escapeHtml(t('onboarding.s2Step1Title'))}</span>
                             </div>
-                            <div class="text-xs font-semibold leading-snug min-w-0 break-words">${escapeHtml(t('onboarding.s2InputBadge'))}</div>
+                            <div class="text-[11px] sc-text-muted leading-snug">${escapeHtml(t('onboarding.s2Step1Desc'))}</div>
                         </div>
-                        <div class="sc-surface rounded-xl p-2.5 flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-lg sc-btn-primary flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <div class="sc-onb-card flex flex-col gap-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="sc-onb-step-num">2</span>
+                                <span class="text-xs font-bold leading-snug">${escapeHtml(t('onboarding.s2Step2Title'))}</span>
                             </div>
-                            <div class="text-xs font-semibold leading-snug min-w-0 break-words">${escapeHtml(t('onboarding.s2CountBadge'))}</div>
+                            <div class="text-[11px] sc-text-muted leading-snug">${escapeHtml(t('onboarding.s2Step2Desc'))}</div>
                         </div>
-                        <div class="sc-surface rounded-xl p-2.5 flex items-center gap-2.5">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <div class="sc-onb-card flex flex-col gap-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="sc-onb-step-num">3</span>
+                                <span class="text-xs font-bold leading-snug">${escapeHtml(t('onboarding.s2Step3Title'))}</span>
                             </div>
-                            <div class="text-xs font-semibold leading-snug min-w-0 break-words">${escapeHtml(t('onboarding.s2OutBadge'))}</div>
+                            <div class="text-[11px] sc-text-muted leading-snug">${escapeHtml(t('onboarding.s2Step3Desc'))}</div>
                         </div>
                     </div>
                 `;
             }
             if (step === 2) {
-                const badge = onboardingDemoFlipped ? t('onboarding.s3AnswerBadge') : t('onboarding.s3QuestionBadge');
-                const mainText = onboardingDemoFlipped ? t('onboarding.s3SampleA') : t('onboarding.s3SampleQ');
-                const cardCls = onboardingDemoFlipped
-                    ? 'sc-surface rounded-xl p-3.5 sm:p-4 text-center cursor-pointer select-none border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 transition-colors'
-                    : 'sc-surface rounded-xl p-3.5 sm:p-4 text-center cursor-pointer select-none transition-colors';
                 return `
-                    <div class="space-y-2">
-                        <div class="text-xs font-semibold sc-text-muted text-center leading-snug">${escapeHtml(t('onboarding.s3PromptTap'))}</div>
-                        <button type="button" id="onboarding-demo-card" onclick="toggleOnboardingDemoCard()" class="w-full ${cardCls}">
-                            <div class="text-[10px] font-bold uppercase tracking-wider ${onboardingDemoFlipped ? 'text-emerald-700 dark:text-emerald-300' : 'sc-text-accent'}">${escapeHtml(badge)}</div>
-                            <div class="text-base font-bold mt-1 break-words">${escapeHtml(mainText)}</div>
+                    <div class="space-y-2.5">
+                        <div class="sc-onb-grid-3">
+                            <div class="sc-onb-card">
+                                <div class="text-xs font-bold sc-text-accent leading-snug">${escapeHtml(t('onboarding.s3Card1Title'))}</div>
+                                <div class="text-[11px] sc-text-muted leading-snug mt-1">${escapeHtml(t('onboarding.s3Card1Desc'))}</div>
+                            </div>
+                            <div class="sc-onb-card">
+                                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 leading-snug">${escapeHtml(t('onboarding.s3Card2Title'))}</div>
+                                <div class="text-[11px] sc-text-muted leading-snug mt-1">${escapeHtml(t('onboarding.s3Card2Desc'))}</div>
+                            </div>
+                            <div class="sc-onb-card">
+                                <div class="text-xs font-bold leading-snug">${escapeHtml(t('onboarding.s3Card3Title'))}</div>
+                                <div class="text-[11px] sc-text-muted leading-snug mt-1">${escapeHtml(t('onboarding.s3Card3Desc'))}</div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="closeOnboardingModal(); openApiKeyModal();" class="px-3 py-1.5 rounded-xl sc-btn-tint text-xs font-bold transition-colors cursor-pointer">
+                                ${escapeHtml(t('onboarding.s3SetupKeyBtn'))}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            if (step === 3) {
+                const flippedCls = onboardingDemoFlipped ? 'flipped' : '';
+                return `
+                    <div class="space-y-2.5">
+                        <div class="text-xs font-semibold sc-text-muted text-center leading-snug">${escapeHtml(t('onboarding.s4PromptTap'))}</div>
+                        <button type="button" id="onboarding-demo-card" onclick="toggleOnboardingDemoCard()" class="w-full sc-onb-flip-wrap text-left cursor-pointer">
+                            <div class="sc-onb-flip-inner ${flippedCls}">
+                                <div class="sc-onb-flip-face sc-surface">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider sc-text-accent">${escapeHtml(t('onboarding.s4QuestionBadge'))}</div>
+                                    <div class="text-base font-bold mt-1 break-words">${escapeHtml(t('onboarding.s4SampleQ'))}</div>
+                                </div>
+                                <div class="sc-onb-flip-face sc-onb-flip-back sc-card-back">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">${escapeHtml(t('onboarding.s4AnswerBadge'))}</div>
+                                    <div class="text-base font-bold mt-1 break-words">${escapeHtml(t('onboarding.s4SampleA'))}</div>
+                                </div>
+                            </div>
                         </button>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold sc-text-muted pt-0.5">
+                            <span>${escapeHtml(t('onboarding.s4ChipStar'))}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>${escapeHtml(t('onboarding.s4ChipSwap'))}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>${escapeHtml(t('onboarding.s4ChipShuffle'))}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            if (step === 4) {
+                const days = ['1', '2', '3', '4', '5', '6', '7'];
+                const cells = days.map((d, idx) => {
+                    if (idx === 4) {
+                        return `<div class="sc-onb-day-cell text-sky-700 dark:text-sky-300" style="border-color: var(--sc-border);">❄️</div>`;
+                    }
+                    return `<div class="sc-onb-day-cell text-orange-600 dark:text-orange-400" style="border-color: rgba(249,115,22,0.45);">🔥</div>`;
+                }).join('');
+                return `
+                    <div class="sc-onb-card space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-orange-600 dark:text-orange-400">${escapeHtml(t('onboarding.s5StreakCount'))}</span>
+                            <span class="text-xs font-bold text-sky-700 dark:text-sky-300">${escapeHtml(t('onboarding.s5FreezeBadge'))}</span>
+                        </div>
+                        <div class="sc-onb-week-grid">${cells}</div>
+                        <div class="text-[11px] sc-text-muted">${escapeHtml(t('onboarding.s5GoalRow'))}</div>
                     </div>
                 `;
             }
             return `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div class="rounded-xl p-3 bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800/60 flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-orange-500 text-white flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12.75 2.35c.35.95.65 2.02.45 3.12-.17.95-.73 1.76-1.15 2.4-.28.43-.07.98.42 1.07.72.14 1.56-.05 2.25-.66.6-.53.95-1.26 1.06-2.06.05-.34.47-.49.73-.26 1.85 1.67 3.24 4.1 3.24 6.96 0 4.42-3.44 7.83-7.75 7.83S4.25 17.34 4.25 12.92c0-2.76 1.24-5.22 3.16-6.98 1.59-1.46 3.55-2.66 4.71-3.82.22-.22.54-.04.63.23z"/></svg>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold text-orange-600 dark:text-orange-400 leading-snug break-words">${escapeHtml(t('onboarding.s4StreakTitle'))}</div>
-                            <div class="text-[11px] sc-text-muted leading-snug break-words">${escapeHtml(t('onboarding.s4StreakSub'))}</div>
-                        </div>
+                <div class="sc-onb-grid-2">
+                    <div class="sc-onb-card">
+                        <div class="text-xs font-bold sc-text-accent leading-snug">${escapeHtml(t('onboarding.s6DocxTitle'))}</div>
+                        <div class="text-[11px] sc-text-muted leading-snug mt-1">${escapeHtml(t('onboarding.s6DocxSub'))}</div>
                     </div>
-                    <div class="sc-surface rounded-xl p-3 flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg sc-btn-tint flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold leading-snug break-words">${escapeHtml(t('onboarding.s4ShareTitle'))}</div>
-                            <div class="text-[11px] sc-text-muted leading-snug break-words">${escapeHtml(t('onboarding.s4ShareSub'))}</div>
-                        </div>
+                    <div class="sc-onb-card">
+                        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 leading-snug">${escapeHtml(t('onboarding.s6BackupTitle'))}</div>
+                        <div class="text-[11px] sc-text-muted leading-snug mt-1">${escapeHtml(t('onboarding.s6BackupSub'))}</div>
                     </div>
                 </div>
             `;
@@ -7704,7 +8208,7 @@
 
         function goToOnboardingStep(step) {
             const target = Math.max(0, Math.min(ONBOARDING_TOTAL_STEPS - 1, Number(step) || 0));
-            if (target !== 2) onboardingDemoFlipped = false;
+            if (target !== 3) onboardingDemoFlipped = false;
             currentOnboardingStep = target;
             renderOnboardingStep();
         }
@@ -8474,6 +8978,7 @@
             if (modal && !modal.classList.contains('hidden')) {
                 renderStreakModal();
             }
+            updateDrawerStatusLabels();
         }
 
         async function syncTrustedClockFromServer(force = false) {
