@@ -802,7 +802,7 @@
                 <img src="./icon.png" alt="" class="w-9 h-9 rounded-xl shrink-0 border border-slate-200 dark:border-slate-700">
                 <div class="min-w-0">
                     <div class="text-sm font-bold leading-tight truncate" data-i18n="brandName">Умные карточки</div>
-                    <div id="drawer-version-label" class="sc-drawer-sub">v1.5.0</div>
+                    <div id="drawer-version-label" class="sc-drawer-sub">v1.5.1</div>
                 </div>
             </div>
             <button type="button" onclick="closeAppDrawer()" class="w-9 h-9 rounded-xl sc-btn-secondary flex items-center justify-center shrink-0 cursor-pointer" data-i18n-aria="common.close" aria-label="Закрыть">
@@ -877,7 +877,7 @@
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-semibold leading-tight" data-i18n="drawer.feedbackTitle">Обратная связь</span>
-                            <span class="block sc-drawer-sub truncate" data-i18n="drawer.feedbackSub">Идеи, ошибки и отзывы на почту</span>
+                            <span class="block sc-drawer-sub truncate" data-i18n="drawer.feedbackSub">Идеи, ошибки, жалобы и отзывы</span>
                         </span>
                     </button>
                 </div>
@@ -906,7 +906,7 @@
                 </button>
 
                 <div class="px-3 pt-2 pb-2 text-[11px] sc-text-muted flex items-center justify-between gap-2">
-                    <span id="drawer-brand-version">Умные карточки · v1.5.0</span>
+                    <span id="drawer-brand-version">Умные карточки · v1.5.1</span>
                     <span>ad.kocheshkov@gmail.com</span>
                 </div>
             </div>
@@ -1365,6 +1365,10 @@
                             </button>
                         </div>
                     </div>
+
+                    <div class="rounded-2xl sc-surface-2 p-3.5 text-xs sc-text-muted leading-relaxed" data-i18n="ai.accuracyNotice">
+                        ИИ может допускать ошибки — проверяйте ответы перед заучиванием. Пользователи до 18 лет используют ИИ и внешние чаты с согласия родителей; отправка темы или фото происходит только по вашему нажатию.
+                    </div>
                 </div>
 
                 <!-- Блок результата или точной диагностики ошибки -->
@@ -1404,15 +1408,15 @@
                         <p class="text-xs sm:text-sm sc-text-muted leading-relaxed" data-i18n="ai.offlineDesc">
                             Генератором невозможно пользоваться без подключения к интернету.
                         </p>
-                        <p class="text-[11px] sc-text-muted leading-relaxed" data-i18n="ai.offlineHint">
-                            Когда сеть появится, вкладка откроется автоматически. Пока можно учить карточки или добавлять их вручную в Редакторе.
+                        <p id="ai-offline-hint" class="text-[11px] sc-text-muted leading-relaxed" data-i18n="ai.offlineHint">
+                            Когда сеть появится, экран блокировки исчезнет сам (другие вкладки не переключатся). Пока можно учить карточки или добавлять их вручную в Редакторе.
                         </p>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button type="button" onclick="switchTab('study')" class="py-2.5 px-3 rounded-xl sc-btn-primary text-xs font-semibold transition-colors" data-i18n="ai.offlineStudyBtn">
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" id="ai-offline-study-btn" onclick="switchTab('study')" class="flex-1 py-2.5 px-3 rounded-xl sc-btn-primary text-xs font-semibold transition-colors" data-i18n="ai.offlineStudyBtn">
                             Учить карточки
                         </button>
-                        <button type="button" onclick="switchTab('editor')" class="py-2.5 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors" data-i18n="ai.offlineEditorBtn">
+                        <button type="button" id="ai-offline-editor-btn" onclick="switchTab('editor')" class="flex-1 py-2.5 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors" data-i18n="ai.offlineEditorBtn">
                             В редактор
                         </button>
                     </div>
@@ -1488,21 +1492,21 @@
                     <div class="space-y-2 pt-0.5">
                         <span class="block text-xs font-bold uppercase tracking-wider sc-text-muted" data-i18n="share.filesLabel">Отправить или скачать файлом:</span>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <button type="button" onclick="exportShareFile('docx', 'download')" class="py-2.5 px-3 rounded-xl sc-btn-primary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="exportShareFile('docx', 'download')" class="share-export-action-btn py-2.5 px-3 rounded-xl sc-btn-primary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 <span data-i18n="share.downloadDocxBtn">Word (.docx)</span>
                             </button>
-                            <button type="button" onclick="exportShareFile('txt', 'download')" class="py-2.5 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="exportShareFile('txt', 'download')" class="share-export-action-btn py-2.5 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <svg class="w-4 h-4 shrink-0 sc-text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 <span data-i18n="share.downloadTxtBtn">Текст (.txt)</span>
                             </button>
                         </div>
                         <div id="share-native-file-row" class="hidden grid grid-cols-2 gap-2.5">
-                            <button type="button" onclick="exportShareFile('docx', 'share')" class="py-2 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="exportShareFile('docx', 'share')" class="share-export-action-btn py-2 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 shrink-0 sc-text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                                 <span data-i18n="share.sendDocxBtn">Отправить .docx</span>
                             </button>
-                            <button type="button" onclick="exportShareFile('txt', 'share')" class="py-2 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="exportShareFile('txt', 'share')" class="share-export-action-btn py-2 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 shrink-0 sc-text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                                 <span data-i18n="share.sendTxtBtn">Отправить .txt</span>
                             </button>
@@ -1512,7 +1516,7 @@
                     <div class="border-t sc-border-subtle pt-3 space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider sc-text-muted" data-i18n="share.codeLabel">Или скопируйте код:</span>
-                            <button type="button" onclick="copyShareCode()" class="px-3.5 py-1.5 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center gap-1.5">
+                            <button type="button" id="share-copy-code-btn" onclick="copyShareCode()" class="px-3.5 py-1.5 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors flex items-center gap-1.5">
                                 <svg class="w-4 h-4 sc-text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                                 <span data-i18n="share.copyBtn">Скопировать код</span>
                             </button>
@@ -1537,7 +1541,7 @@
                             <svg class="w-5 h-5 sc-text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                         </div>
                         <div class="text-xs sm:text-sm font-bold" data-i18n="share.pickFileBtn">Выбрать файл (.docx или .txt)</div>
-                        <div class="text-[11px] sc-text-muted leading-snug" data-i18n="share.pickFileHint">Поддерживаются таблицы Word, заголовки колод/блоков и списки «Вопрос - Ответ»</div>
+                        <div class="text-[11px] sc-text-muted leading-snug" data-i18n="share.pickFileHint">Поддерживаются таблицы Word, заголовки колод/блоков и списки «Вопрос - Ответ» · читается только текст без макросов</div>
                     </button>
                 </div>
 
@@ -1631,7 +1635,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-bold leading-tight" data-i18n="apiModal.title">Настройка ИИ (Gemini)</h3>
-                        <p class="text-[11px] sc-text-muted" data-i18n="apiModal.subtitle">Ключ и прокси сохраняются только на устройстве</p>
+                        <p class="text-[11px] sc-text-muted" data-i18n="apiModal.subtitle">Ключ хранится только на устройстве · для лиц 18+ или с согласия родителей</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modal-api-key')" class="p-2 rounded-xl sc-text-muted hover:opacity-80" data-i18n-aria="common.close" aria-label="Закрыть">
@@ -1644,10 +1648,10 @@
                 <p class="font-semibold" style="color: var(--sc-text)" data-i18n="apiModal.howToTitle">Как подключить бесплатно:</p>
                 <ol class="list-decimal list-inside space-y-1 leading-relaxed">
                     <li data-i18n-html="apiModal.step1Html">
-                        Создайте бесплатный ключ в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="sc-text-accent font-bold underline">Google AI Studio</a> и вставьте ниже.
+                        Создайте бесплатный ключ в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="sc-text-accent font-bold underline">Google AI Studio</a> и вставьте ниже (для детей — с участием родителей).
                     </li>
                     <li data-i18n-html="apiModal.step2Html">
-                        Встроенный прокси <b>Cloudflare Worker</b> уже подключён, генерация в РФ работает <b>без VPN</b>.
+                        Встроенное защищённое соединение для РФ уже настроено — работает <b>без VPN</b>.
                     </li>
                 </ol>
             </div>
@@ -1660,21 +1664,21 @@
 
                 <details id="cf-proxy-advanced-details" class="rounded-2xl sc-surface-2 p-3 text-xs">
                     <summary class="cursor-pointer select-none flex items-center justify-between gap-2 font-semibold">
-                        <span data-i18n="apiModal.proxySummary">Прокси Cloudflare (дополнительно)</span>
-                        <span id="cf-proxy-mode-badge" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300" data-i18n="apiModal.proxyBuiltIn">Встроенный</span>
+                        <span data-i18n="apiModal.proxySummary">Дополнительные настройки сети (для продвинутых)</span>
+                        <span id="cf-proxy-mode-badge" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300" data-i18n="apiModal.proxyBuiltIn">Встроенное</span>
                     </summary>
                     <div class="mt-3 space-y-2.5 pt-2.5 sc-border-t">
                         <div>
-                            <label for="cf-proxy-modal-input" class="block text-[11px] font-bold uppercase tracking-wider sc-text-muted mb-1" data-i18n="apiModal.proxyUrlLabel">URL прокси Cloudflare Worker</label>
+                            <label for="cf-proxy-modal-input" class="block text-[11px] font-bold uppercase tracking-wider sc-text-muted mb-1" data-i18n="apiModal.proxyUrlLabel">Адрес транзитного узла (HTTPS)</label>
                             <input type="url" id="cf-proxy-modal-input" oninput="onModalProxyFieldInput()" class="w-full rounded-xl sc-input px-3 py-2 text-xs font-mono" placeholder="https://green-paper-b120.andrey-koch007.workers.dev">
-                            <p class="text-[11px] sc-text-muted mt-1" data-i18n="apiModal.proxyHint">По умолчанию уже вшит готовый Worker. При желании можно указать свой адрес.</p>
+                            <p class="text-[11px] sc-text-muted mt-1" data-i18n="apiModal.proxyHint">По умолчанию используется встроенный транзитный узел без сохранения ваших запросов. При желании можно указать свой HTTPS-адрес.</p>
                         </div>
                         <label class="flex items-center gap-2 text-xs sc-text-muted cursor-pointer select-none">
                             <input type="checkbox" id="cf-proxy-direct-checkbox" onchange="onModalDirectProxyToggle()" class="rounded">
                             <span data-i18n="apiModal.directCheckbox">Подключаться напрямую к Google (если используете VPN)</span>
                         </label>
                         <button type="button" onclick="resetModalProxyToDefault()" class="text-[11px] font-semibold sc-text-accent hover:underline" data-i18n="apiModal.resetProxy">
-                            Вернуть встроенный прокси
+                            Вернуть встроенное соединение
                         </button>
                     </div>
                 </details>
@@ -1850,7 +1854,7 @@
                     </div>
                     <div class="min-w-0">
                         <h3 class="text-lg font-bold leading-tight" data-i18n="feedback.title">Обратная связь</h3>
-                        <p class="text-[11px] sc-text-muted" id="feedback-version-sub" data-i18n="feedback.subtitle">Умные карточки · Версия 1.5.0</p>
+                        <p class="text-[11px] sc-text-muted" id="feedback-version-sub" data-i18n="feedback.subtitle">Умные карточки · Версия 1.5.1</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modal-feedback')" class="p-2 rounded-xl sc-text-muted hover:opacity-80 shrink-0" data-i18n-aria="common.close" aria-label="Закрыть">
@@ -1858,13 +1862,23 @@
                 </button>
             </div>
 
-            <div class="rounded-2xl p-3.5 sc-surface-2 text-xs sc-text-muted leading-relaxed" data-i18n="feedback.intro">
-                Есть идея новой функции, нашли ошибку или хотите поделиться отзывом? Напишите на почту разработчика.
+            <!-- Вкладки способа связи: На почту / Анонимно -->
+            <div class="grid grid-cols-2 gap-1.5 sc-nav-rail p-1 rounded-2xl" role="tablist">
+                <button type="button" id="feedback-tab-email" onclick="switchFeedbackChannel('email')" role="tab" aria-selected="true" class="py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 sc-nav-tab-active">
+                    <span data-i18n="feedback.tabEmail">На почту</span>
+                </button>
+                <button type="button" id="feedback-tab-anon" onclick="switchFeedbackChannel('anon')" role="tab" aria-selected="false" class="py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 sc-nav-tab">
+                    <span data-i18n="feedback.tabAnon">Анонимно</span>
+                </button>
+            </div>
+
+            <div id="feedback-intro-box" class="rounded-2xl p-3.5 sc-surface-2 text-xs sc-text-muted leading-relaxed" data-i18n="feedback.introEmail">
+                Напишите на почту разработчика по любому вопросу или жалобе — мы фиксируем номер обращения и отвечаем в течение 10 календарных дней.
             </div>
 
             <!-- Выбор темы обращения -->
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider sc-text-muted mb-2" data-i18n="feedback.topicLabel">Тема письма</label>
+                <label id="feedback-topic-label" class="block text-xs font-bold uppercase tracking-wider sc-text-muted mb-2" data-i18n="feedback.topicLabelEmail">Тема письма</label>
                 <div class="grid grid-cols-2 gap-2" id="feedback-topics-grid">
                     <button type="button" onclick="selectFeedbackTopic('idea')" data-topic="idea" class="feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-colors flex items-center gap-2">
                         <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
@@ -1883,28 +1897,27 @@
                         <span data-i18n="feedback.topicReview">Отзыв</span>
                     </button>
                 </div>
+                <button type="button" id="feedback-complaint-btn" onclick="selectFeedbackTopic('complaint')" data-topic="complaint" class="flex feedback-topic-btn w-full mt-2 py-2 px-3 rounded-xl text-xs font-semibold text-left border transition-colors items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span data-i18n="feedback.topicComplaint">Претензия / жалоба</span>
+                </button>
             </div>
 
             <!-- Текст сообщения -->
             <div>
-                <label for="feedback-message-input" id="feedback-message-label" class="block text-xs font-bold uppercase tracking-wider sc-text-muted mb-1.5" data-i18n="feedback.messageLabel">Сообщение (необязательно)</label>
-                <textarea id="feedback-message-input" oninput="updateFeedbackMailto()" rows="3" class="w-full rounded-xl sc-input p-3 text-sm" data-i18n-placeholder="feedback.messagePlaceholder" placeholder="Напишите пару слов, текст сразу подставится в письмо..."></textarea>
+                <label for="feedback-message-input" id="feedback-message-label" class="block text-xs font-bold uppercase tracking-wider sc-text-muted mb-1.5" data-i18n="feedback.messageLabel">Сообщение *</label>
+                <textarea id="feedback-message-input" required maxlength="2000" oninput="updateFeedbackMailto()" rows="3" class="w-full rounded-xl sc-input p-3 text-sm" data-i18n-placeholder="feedback.messagePlaceholderEmail" placeholder="Опишите вопрос, идею, ошибку или суть жалобы — текст подставится в письмо..."></textarea>
             </div>
 
-            <!-- Адрес почты с быстрым копированием -->
-            <div class="flex items-center justify-between gap-2 rounded-xl sc-surface-2 px-3.5 py-2.5">
-                <div class="min-w-0">
-                    <div class="text-[10px] font-bold uppercase tracking-wider sc-text-muted" data-i18n="feedback.emailLabel">Почта разработчика</div>
-                    <div class="text-xs sm:text-sm font-mono font-semibold truncate">ad.kocheshkov@gmail.com</div>
-                </div>
-                <button type="button" onclick="copyFeedbackEmail()" class="px-3 py-1.5 rounded-lg sc-btn-secondary text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    <span data-i18n="feedback.copyEmailBtn">Копировать</span>
-                </button>
+            <!-- Адрес почты разработчика (во вкладке На почту) -->
+            <div id="feedback-email-box" class="rounded-xl sc-surface-2 px-3.5 py-2.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider sc-text-muted" data-i18n="feedback.emailLabel">Почта разработчика</div>
+                <div class="text-xs sm:text-sm font-mono font-semibold truncate">ad.kocheshkov@gmail.com</div>
+                <div class="text-[11px] sc-text-muted mt-0.5" data-i18n="feedback.slaNote">Срок ответа: до 10 календарных дней</div>
             </div>
 
             <!-- Кнопки действий -->
-            <div class="flex items-center justify-end gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
                 <button type="button" onclick="closeModal('modal-feedback')" class="px-4 py-2.5 rounded-xl sc-btn-secondary font-semibold text-sm transition-colors" data-i18n="common.close">
                     Закрыть
                 </button>
@@ -1914,6 +1927,12 @@
                     </svg>
                     <span id="feedback-action-btn-label" data-i18n="feedback.sendBtn">Написать на почту</span>
                 </a>
+                <button type="button" id="feedback-anon-send-btn" onclick="submitAnonymousFeedback()" class="hidden px-5 py-2.5 rounded-xl sc-btn-primary font-semibold text-sm transition-colors items-center gap-2 cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                    <span id="feedback-anon-send-label" data-i18n="feedback.sendAnonBtn">Отправить анонимно</span>
+                </button>
             </div>
         </div>
     </div>
@@ -1947,13 +1966,24 @@
             </div>
 
             <!-- Прогресс цели дня -->
-            <div id="streak-daily-progress-box" class="rounded-2xl sc-surface-2 px-3.5 py-2.5 space-y-1.5">
+            <div id="streak-daily-progress-box" class="rounded-2xl sc-surface-2 px-3.5 py-2.5 space-y-2">
                 <div class="flex items-center justify-between gap-2 text-xs">
                     <span class="font-semibold sc-text-muted" data-i18n="streak.dailyGoalLabel">Цель дня</span>
                     <span id="streak-daily-progress-text" class="font-bold tabular-nums">0 / 10</span>
                 </div>
                 <div class="w-full h-2 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden">
                     <div id="streak-daily-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #f97316, #facc15);"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 sc-border-t">
+                    <label for="streak-daily-goal-select" class="text-[11px] font-medium sc-text-muted" data-i18n="streak.dailyGoalSelectLabel">Карточек в день:</label>
+                    <select id="streak-daily-goal-select" onchange="changeStreakDailyGoal(this.value)" class="rounded-lg sc-input px-2.5 py-1 text-xs font-semibold tabular-nums">
+                        <option value="5" data-i18n="streak.goal5">5 карточек</option>
+                        <option value="10" selected data-i18n="streak.goal10">10 карточек</option>
+                        <option value="15" data-i18n="streak.goal15">15 карточек</option>
+                        <option value="20" data-i18n="streak.goal20">20 карточек</option>
+                        <option value="30" data-i18n="streak.goal30">30 карточек</option>
+                        <option value="50" data-i18n="streak.goal50">50 карточек</option>
+                    </select>
                 </div>
             </div>
 
@@ -1989,7 +2019,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <div id="streak-freeze-slots" class="flex items-center gap-1"></div>
-                        <span id="streak-freeze-count" class="text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums">2/3</span>
+                        <span id="streak-freeze-count" class="text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums">0/3</span>
                     </div>
                 </div>
                 <div id="streak-freeze-note" class="hidden text-[11px] font-medium text-sky-700 dark:text-sky-300 bg-sky-100/80 dark:bg-sky-900/40 rounded-xl px-2.5 py-1.5"></div>
@@ -2287,7 +2317,7 @@
 
     <script>
         // Версия приложения и почта для обратной связи
-        const APP_VERSION    = '1.5.0';
+        const APP_VERSION    = '1.5.1';
         const FEEDBACK_EMAIL = 'ad.kocheshkov@gmail.com';
 
         // Ключи постоянной памяти в браузере (localStorage)
@@ -2477,14 +2507,16 @@
                     pasteBtn: 'Вставить',
                     chatRespPlaceholder: 'Вставьте сюда ответ, например:\nКакая планета самая большая? :: Юпитер\nСколько планет в Солнечной системе? :: 8',
                     importFromChatBtn: 'Создать карточки из ответа',
+                    accuracyNotice: 'ИИ может допускать ошибки — проверяйте ответы перед заучиванием. Пользователи до 18 лет используют ИИ и внешние чаты с согласия родителей; отправка темы или фото происходит только по вашему нажатию.',
                     presetsTitle: 'Примеры тем (нажмите, чтобы подставить):',
                     presetSpace: 'Планеты Солнечной системы',
                     presetMath: 'Таблица умножения на 7 и 8',
                     presetForest: 'Дикие животные леса',
                     presetEnglish: 'Английский: цвета и животные',
                     offlineTitle: 'Нет интернета',
-                    offlineDesc: 'Генератором невозможно пользоваться без подключения к интернету.',
-                    offlineHint: 'Когда сеть появится, вкладка откроется автоматически. Пока можно учить карточки или добавлять их вручную в Редакторе.',
+                    offlineDesc: 'ИИ-генератору требуется подключение к интернету.',
+                    offlineHint: 'Когда сеть появится, экран блокировки исчезнет сам (другие вкладки не переключатся). Пока можно учить карточки или добавлять их вручную в Редакторе.',
+                    offlineHintEmpty: 'Когда сеть появится, экран блокировки исчезнет сам (другие вкладки не переключатся). Пока карточек нет — их можно добавить вручную или списком в Редакторе.',
                     offlineStudyBtn: 'Учить карточки',
                     offlineEditorBtn: 'В редактор',
                     enterTopicToast: 'Напишите тему, вставьте текст или прикрепите фото',
@@ -2558,7 +2590,7 @@
                     importTitle: 'Загрузить колоду от друга',
                     importDesc: 'Выберите файл Word (.docx) или текст (.txt), либо вставьте скопированный текст / код колоды ниже.',
                     pickFileBtn: 'Выбрать файл (.docx или .txt)',
-                    pickFileHint: 'Поддерживаются таблицы Word, заголовки колод/блоков и списки «Вопрос - Ответ»',
+                    pickFileHint: 'Поддерживаются таблицы Word, заголовки колод/блоков и списки «Вопрос - Ответ» · читается только текст без макросов',
                     orPasteDivider: 'или вставьте текст / код',
                     importPlaceholder: 'Вставьте код колоды, строки «Вопрос - Ответ» или «В: ... О: ...»',
                     importBtn: 'Загрузить колоду в приложение',
@@ -2593,7 +2625,8 @@
                     backupConfirmTitle: 'Восстановить из резервной копии?',
                     backupConfirmText: 'В копии: колод — {decks}, карточек — {cards}, активных дней огонька — {streak}. Текущие данные в этом приложении будут заменены.',
                     backupConfirmBtn: 'Восстановить',
-                    backupRestoredToast: 'Прогресс восстановлен: колод {decks}, карточек {cards}, огонёк {streak} дн.'
+                    backupRestoredToast: 'Прогресс восстановлен: колод {decks}, карточек {cards}, огонёк {streak} дн.',
+                    fileTooLargeToast: 'Файл слишком большой (максимум 10 МБ)'
                 },
                 pwa: {
                     bannerTitle: 'Открывать без интернета как приложение',
@@ -2620,31 +2653,32 @@
                 },
                 apiModal: {
                     title: 'Настройка ИИ (Gemini)',
-                    subtitle: 'Ключ и прокси сохраняются только на устройстве',
+                    subtitle: 'Ключ хранится только на устройстве · для лиц 18+ или с согласия родителей',
                     howToTitle: 'Как подключить бесплатно:',
-                    step1Html: 'Создайте бесплатный ключ в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="sc-text-accent font-bold underline">Google AI Studio</a> и вставьте ниже.',
-                    step2Html: 'Встроенный прокси <b>Cloudflare Worker</b> уже подключён, генерация в РФ работает <b>без VPN</b>.',
+                    step1Html: 'Создайте бесплатный ключ в <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="sc-text-accent font-bold underline">Google AI Studio</a> и вставьте ниже (для детей — с участием родителей).',
+                    step2Html: 'Встроенное защищённое соединение для РФ уже настроено — работает <b>без VPN</b>.',
                     keyLabel: 'API-ключ Google Gemini *',
-                    proxySummary: 'Прокси Cloudflare (дополнительно)',
-                    proxyBuiltIn: 'Встроенный',
+                    proxySummary: 'Дополнительные настройки сети (для продвинутых)',
+                    proxyBuiltIn: 'Встроенное',
                     proxyCustom: 'Свой адрес',
                     proxyDirect: 'Напрямую (VPN)',
-                    proxyUrlLabel: 'URL прокси Cloudflare Worker',
-                    proxyHint: 'По умолчанию уже вшит готовый Worker. При желании можно указать свой адрес.',
+                    proxyUrlLabel: 'Адрес транзитного узла (HTTPS)',
+                    proxyHint: 'По умолчанию используется встроенный транзитный узел без сохранения ваших запросов. При желании можно указать свой HTTPS-адрес.',
                     directCheckbox: 'Подключаться напрямую к Google (если используете VPN)',
-                    resetProxy: 'Вернуть встроенный прокси',
+                    resetProxy: 'Вернуть встроенное соединение',
                     clearBtn: 'Очистить',
                     testBtn: 'Проверить связь',
                     testingBtn: 'Проверка...',
-                    testTestingDefault: 'Отправляем тестовый запрос через встроенный прокси Cloudflare...',
-                    testTestingCustom: 'Отправляем тестовый запрос через прокси {url}...',
+                    testTestingDefault: 'Отправляем тестовый запрос через встроенное защищённое соединение...',
+                    testTestingCustom: 'Отправляем тестовый запрос через узел {url}...',
                     testTestingDirect: 'Отправляем прямой тестовый запрос в Google Gemini...',
                     testSuccess: 'Соединение установлено. Модель {model} отвечает, настройки сохранены.',
                     enterKeyToast: 'Введите API-ключ Google Gemini',
                     pasteKeyFirstToast: 'Сначала вставьте API-ключ',
-                    savedProxyToast: 'Ключ сохранён (прокси подключён)',
+                    savedProxyToast: 'Ключ сохранён (соединение настроено)',
                     savedDirectToast: 'Ключ сохранён (прямой режим)',
-                    clearedToast: 'Ключ удалён (оставлен встроенный прокси)'
+                    clearedToast: 'Ключ удалён (настройки соединения сброшены)',
+                    invalidProxyHttpsToast: 'Адрес транзитного узла должен быть корректным HTTPS-адресом (https://...)'
                 },
                 massImport: {
                     title: 'Быстрый импорт текста',
@@ -2702,27 +2736,41 @@
                 feedback: {
                     title: 'Обратная связь',
                     subtitle: 'Умные карточки · Версия {version}',
-                    intro: 'Есть идея новой функции, нашли ошибку или хотите поделиться отзывом? Напишите на почту разработчика.',
-                    topicLabel: 'Тема письма',
+                    tabAnon: 'Анонимно',
+                    tabEmail: 'На почту',
+                    introAnon: 'Сообщение отправится анонимно прямо из приложения. Мы не собираем ваш адрес или колоды.',
+                    introEmail: 'Напишите на почту разработчика по любому вопросу или жалобе — мы фиксируем номер обращения и отвечаем в течение 10 календарных дней.',
+                    topicLabelAnon: 'Тема сообщения',
+                    topicLabelEmail: 'Тема письма',
                     topicIdea: 'Идея / функция',
                     topicBug: 'Ошибка',
                     topicQuestion: 'Вопрос',
                     topicReview: 'Отзыв',
+                    topicComplaint: 'Претензия / жалоба',
                     subjIdea: 'Идея для приложения',
                     subjBug: 'Сообщение об ошибке',
                     subjQuestion: 'Вопрос по работе',
                     subjReview: 'Отзыв о приложении',
-                    messageLabel: 'Сообщение (необязательно)',
-                    messagePlaceholder: 'Напишите пару слов, текст сразу подставится в письмо...',
+                    subjComplaint: 'Претензия / жалоба',
+                    messageLabel: 'Сообщение *',
+                    messagePlaceholderAnon: 'Опишите идею, ошибку, вопрос или отзыв...',
+                    messagePlaceholderEmail: 'Опишите вопрос, идею, ошибку или суть жалобы — текст подставится в письмо...',
                     emailLabel: 'Почта разработчика',
-                    copyEmailBtn: 'Копировать',
+                    slaNote: 'Срок ответа: до 10 календарных дней',
                     sendBtn: 'Написать на почту',
-                    greeting: 'Здравствуйте!',
+                    sendAnonBtn: 'Отправить анонимно',
+                    sendingAnonBtn: 'Отправляем...',
+                    anonSentToast: 'Сообщение отправлено ({ref})! Спасибо за обратную связь.',
+                    anonTooShortToast: 'Напишите хотя бы пару слов (от 3 символов)',
+                    anonRateLimitToast: 'Слишком много отправок подряд — подождите немного',
+                    anonOfflineFallbackToast: 'Нет интернета для анонимной отправки — отправьте через вкладку «На почту»',
+                    anonUnavailableFallbackToast: 'Анонимная отправка временно недоступна — отправьте через вкладку «На почту»',
+                    enterMessageToast: 'Пожалуйста, напишите текст сообщения перед отправкой',
+                    mailRef: 'Номер обращения: {ref}',
+                    mailDate: 'Дата обращения: {date}',
                     mailVersion: 'Версия приложения: {version}',
                     mailCounts: 'Колод: {decks} · Карточек: {cards}',
-                    openingToast: 'Открываем почту для {email}...',
-                    emailCopiedToast: 'Почта скопирована: {email}',
-                    writeManualToast: 'Напишите на: {email}'
+                    openingToast: 'Открываем почту для {email}...'
                 },
                 streak: {
                     title: 'Огонёк активности',
@@ -2733,6 +2781,14 @@
                     btnUnlitStreakTitle: 'Серия {days} дн. Сегодня: {done}/{target} карт. до продления огонька.',
                     btnUnlitZeroTitle: 'Сегодня: {done}/{target} карт. Переворачивайте или оценивайте карточки, чтобы зажечь огонёк.',
                     dailyGoalLabel: 'Цель дня',
+                    dailyGoalSelectLabel: 'Карточек в день:',
+                    goal5: '5 карточек',
+                    goal10: '10 карточек',
+                    goal15: '15 карточек',
+                    goal20: '20 карточек',
+                    goal30: '30 карточек',
+                    goal50: '50 карточек',
+                    dailyGoalUpdatedToast: 'Цель дня обновлена: {target} карт.',
                     dailyGoalCount: '{done} из {target} карт.',
                     dailyGoalDone: '{done} из {target} ✓',
                     ignitedToast: 'Огонёк зажёгся! Серия: {days} дн.',
@@ -2822,7 +2878,7 @@
                     promoTitle: 'О проекте и APK',
                     promoSub: 'Промо-сайт, iPhone Safari и Android APK',
                     feedbackTitle: 'Обратная связь',
-                    feedbackSub: 'Идеи, ошибки и отзывы на почту',
+                    feedbackSub: 'Идеи, ошибки, жалобы и отзывы',
                     privacyPdfTitle: 'Политика конфиденциальности',
                     privacyPdfSub: 'Обработка и хранение данных',
                     termsTitle: 'Условия использования (оферта)',
@@ -2830,7 +2886,7 @@
                 },
                 legal: {
                     modalTitle: 'Условия использования (оферта)',
-                    termsHtml: '<p><b>Условия использования (публичная оферта).</b> Приложение «Умные карточки» (v' + APP_VERSION + ') предоставляется для личного и учебного использования.</p><p><b>Ответственность.</b> Пользователь самостоятельно хранит резервные копии колод (файл .json во вкладке «Обмен») и соблюдает квоты собственного API-ключа Gemini.</p><p><b>Оператор и поддержка.</b> Кочешков Андрей Денисович · <b>ad.kocheshkov@gmail.com</b>.</p>'
+                    termsHtml: '<p><b>Условия использования (публичная оферта).</b> Приложение «Умные карточки» (v' + APP_VERSION + ') предоставляется бесплатно для личного и учебного использования. Несовершеннолетние пользователи применяют ИИ-функции, внешние чаты и API-ключи с согласия и под контролем родителей (законных представителей).</p><p><b>Данные и внешние ИИ-сервисы.</b> Колоды и статистика хранятся локально на вашем устройстве — разработчик не собирает и не хранит учебные материалы. При запуске ИИ-генерации или открытии внешнего чата введённый текст или изображение передаются выбранному ИИ-провайдеру исключительно по вашей инициативе.</p><p><b>Проверка качества ИИ и копии.</b> Нейросети могут допускать фактические ошибки — проверяйте созданные карточки перед заучиванием. Рекомендуется сохранять резервные копии колод (файл .json во вкладке «Обмен»); лимитами собственного API-ключа управляет его владелец.</p><p><b>Оператор и обращения.</b> Кочешков Андрей Денисович · <b>ad.kocheshkov@gmail.com</b> (ответ на обращения и претензии — до 10 календарных дней).</p>'
                 },
                 storageErr: 'Не удалось сохранить в память браузера',
                 createDeckFirst: 'Сначала создайте колоду',
@@ -2886,13 +2942,13 @@
                     s3Card1Title: 'Бесплатный ключ Gemini',
                     s3Card1Desc: 'Оформляется за 1 минуту в Google AI Studio и сохраняется только на вашем устройстве.',
                     s3Card2Title: 'В РФ без VPN',
-                    s3Card2Desc: 'Встроенный прокси Cloudflare Worker уже настроен — запросы идут напрямую из приложения.',
+                    s3Card2Desc: 'Встроенное защищённое соединение уже настроено — работает без VPN.',
                     s3Card3Title: 'Фото и режим «Авто»',
                     s3Card3Desc: 'Загрузите фото страницы словаря или тетради — Gemini сам определит точное число карточек.',
                     s3SetupKeyBtn: 'Открыть настройку API-ключа',
                     s3Title: 'ИИ по API-ключу Gemini: в 1 клик и по фото',
                     s3Desc: 'Подключите бесплатный ключ в Google AI Studio один раз — и карточки будут создаваться сразу внутри приложения, даже по снимку учебника. При высокой нагрузке сработает резервная модель Flash-Lite.',
-                    s3Tip: 'Нажать кнопку с ключом в шапке можно в любой момент — прокси Cloudflare уже вшит.',
+                    s3Tip: 'Нажать кнопку с ключом в шапке можно в любой момент. Перед заучиванием проверяйте ответы ИИ на точность.',
                     s4PromptTap: 'Нажмите на карточку, чтобы перевернуть:',
                     s4QuestionBadge: 'ВОПРОС',
                     s4AnswerBadge: 'ОТВЕТ',
@@ -2905,10 +2961,10 @@
                     s4Desc: 'Переворачивайте карточки касанием или свайпом, отмечайте трудные звёздочкой и включайте режим «Только сложные», меняйте стороны местами и перемешивайте порядок.',
                     s4Tip: 'Быстро поправить карточку или вставить целый список строками можно во вкладке «Редактор».',
                     s5StreakCount: 'Огонёк: 7 дней подряд',
-                    s5FreezeBadge: 'Заморозки: 2/3',
-                    s5GoalRow: 'Цель дня: 10 карточек или 1 завершённый блок · Напоминание 20:00',
+                    s5FreezeBadge: 'Заморозки: 1/3',
+                    s5GoalRow: 'Цель дня: от 5 до 50 карточек (по умолч. 10) или 1 блок · Напоминание 20:00',
                     s5Title: 'Огонёк активности, заморозки и Push',
-                    s5Desc: 'Проходите 10 карточек (или весь выбранный блок) в день, чтобы продлить серию. За каждые 7 дней даётся заморозка (до 3), которая спасёт огонёк при случайном пропуске.',
+                    s5Desc: 'Проходите выбранную цель дня (5–50 карточек, по умолчанию 10) или весь выбранный блок, чтобы продлить серию. За каждые 7 дней даётся заморозка (до 3), которая спасёт огонёк при случайном пропуске.',
                     s5Tip: 'Укажите удобное время напоминания (ЧЧ:ММ) — фоновые Push-уведомления придут даже при закрытом приложении.',
                     s6DocxTitle: 'Word (.docx), .txt и код',
                     s6DocxSub: 'Отправляйте колоду одноклассникам и учителям в один клик.',
@@ -3069,14 +3125,16 @@
                     pasteBtn: 'Paste',
                     chatRespPlaceholder: 'Paste the answer here, for example:\nWhat is the largest planet? :: Jupiter\nHow many planets are in the Solar System? :: 8',
                     importFromChatBtn: 'Create cards from response',
+                    accuracyNotice: 'AI can make mistakes — verify answers before studying. Users under 18 should use AI and external chats with parental consent; topics or photos are sent only when you tap generate or open a chat.',
                     presetsTitle: 'Sample topics (click to fill):',
                     presetSpace: 'Planets of the Solar System',
                     presetMath: 'Multiplication table 7 & 8',
                     presetForest: 'Wild forest animals',
                     presetEnglish: 'Spanish: colors & animals',
                     offlineTitle: 'No internet connection',
-                    offlineDesc: 'The generator cannot be used while offline.',
-                    offlineHint: 'This tab unlocks once connection returns. You can still study or add cards manually in the Editor.',
+                    offlineDesc: 'The AI generator requires an internet connection.',
+                    offlineHint: 'This lock screen closes automatically once connection returns (other tabs stay untouched). Meanwhile, you can study or add cards manually in the Editor.',
+                    offlineHintEmpty: 'This lock screen closes automatically once connection returns (other tabs stay untouched). You have no cards yet — add them manually or as a list in the Editor.',
                     offlineStudyBtn: 'Study cards',
                     offlineEditorBtn: 'Go to Editor',
                     enterTopicToast: 'Enter a topic, text, or attach a photo first',
@@ -3150,7 +3208,7 @@
                     importTitle: 'Import deck from a friend',
                     importDesc: 'Choose a Word (.docx) or plain text (.txt) file, or paste deck text / code below.',
                     pickFileBtn: 'Choose file (.docx or .txt)',
-                    pickFileHint: 'Supports Word tables, deck/block headings, and "Question - Answer" lists',
+                    pickFileHint: 'Supports Word tables, deck/block headings, and "Question - Answer" lists · text only, no macros',
                     orPasteDivider: 'or paste text / code',
                     importPlaceholder: 'Paste deck code, "Question - Answer" lines, or "Q: ... A: ..."',
                     importBtn: 'Import deck into app',
@@ -3185,7 +3243,8 @@
                     backupConfirmTitle: 'Restore from backup?',
                     backupConfirmText: 'Backup contains {decks} decks, {cards} cards, and {streak} active streak days. Your current local data will be replaced.',
                     backupConfirmBtn: 'Restore',
-                    backupRestoredToast: 'Progress restored: {decks} decks, {cards} cards, {streak} streak days'
+                    backupRestoredToast: 'Progress restored: {decks} decks, {cards} cards, {streak} streak days',
+                    fileTooLargeToast: 'File is too large (max 10 MB)'
                 },
                 pwa: {
                     bannerTitle: 'Use offline as an installed app',
@@ -3212,31 +3271,32 @@
                 },
                 apiModal: {
                     title: 'AI Settings (Gemini)',
-                    subtitle: 'Key and proxy are stored locally on your device',
+                    subtitle: 'Key stays locally on device · 18+ or with parental consent',
                     howToTitle: 'How to connect for free:',
-                    step1Html: 'Create a free key in <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="sc-text-accent font-bold underline">Google AI Studio</a> and paste it below.',
-                    step2Html: 'A built-in <b>Cloudflare Worker</b> proxy is already configured.',
+                    step1Html: 'Create a free key in <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="sc-text-accent font-bold underline">Google AI Studio</a> and paste it below (under 18: with parental participation).',
+                    step2Html: 'Built-in secure connection is preconfigured out of the box.',
                     keyLabel: 'Google Gemini API Key *',
-                    proxySummary: 'Cloudflare Proxy (optional)',
+                    proxySummary: 'Advanced network settings (optional)',
                     proxyBuiltIn: 'Built-in',
                     proxyCustom: 'Custom URL',
                     proxyDirect: 'Direct (VPN)',
-                    proxyUrlLabel: 'Cloudflare Worker Proxy URL',
-                    proxyHint: 'Default Worker is preconfigured. You may enter your own URL.',
+                    proxyUrlLabel: 'Transit relay HTTPS URL',
+                    proxyHint: 'Uses a built-in transit relay without storing your requests. You may specify your own HTTPS URL if preferred.',
                     directCheckbox: 'Connect directly to Google (when using VPN / supported regions)',
-                    resetProxy: 'Restore built-in proxy',
+                    resetProxy: 'Restore built-in connection',
                     clearBtn: 'Clear',
                     testBtn: 'Test connection',
                     testingBtn: 'Testing...',
-                    testTestingDefault: 'Sending test request via built-in Cloudflare proxy...',
-                    testTestingCustom: 'Sending test request via proxy {url}...',
+                    testTestingDefault: 'Sending test request via built-in secure connection...',
+                    testTestingCustom: 'Sending test request via {url}...',
                     testTestingDirect: 'Sending direct test request to Google Gemini...',
                     testSuccess: 'Connected. {model} responded and settings were saved.',
                     enterKeyToast: 'Enter Google Gemini API key',
                     pasteKeyFirstToast: 'Paste your API key first',
-                    savedProxyToast: 'Key saved (proxy enabled)',
+                    savedProxyToast: 'Key saved (connection ready)',
                     savedDirectToast: 'Key saved (direct mode)',
-                    clearedToast: 'Key removed (built-in proxy kept)'
+                    clearedToast: 'Key removed (connection settings reset)',
+                    invalidProxyHttpsToast: 'Transit relay URL must be a valid HTTPS address (https://...)'
                 },
                 massImport: {
                     title: 'Quick Text Import',
@@ -3294,27 +3354,41 @@
                 feedback: {
                     title: 'Feedback',
                     subtitle: 'Smart Cards · Version {version}',
-                    intro: 'Have a feature idea, found a bug, or want to leave feedback? Write to the developer.',
-                    topicLabel: 'Subject',
+                    tabAnon: 'Anonymous',
+                    tabEmail: 'Email',
+                    introAnon: 'Your message is sent anonymously directly from the app. We do not collect your email or decks.',
+                    introEmail: 'Write to the developer email for any topic or complaint — we assign a reference ID and respond within 10 calendar days.',
+                    topicLabelAnon: 'Topic',
+                    topicLabelEmail: 'Subject',
                     topicIdea: 'Idea / feature',
                     topicBug: 'Bug report',
                     topicQuestion: 'Question',
                     topicReview: 'Review',
+                    topicComplaint: 'Complaint / claim',
                     subjIdea: 'App idea',
                     subjBug: 'Bug report',
                     subjQuestion: 'Support question',
                     subjReview: 'App review',
-                    messageLabel: 'Message (optional)',
-                    messagePlaceholder: 'Write a short note, it will be included in the email...',
+                    subjComplaint: 'Complaint / claim',
+                    messageLabel: 'Message *',
+                    messagePlaceholderAnon: 'Describe your idea, bug, question, or review...',
+                    messagePlaceholderEmail: 'Describe your question, idea, bug, or complaint — it will be included in the email...',
                     emailLabel: 'Developer email',
-                    copyEmailBtn: 'Copy',
+                    slaNote: 'Response time: up to 10 calendar days',
                     sendBtn: 'Send email',
-                    greeting: 'Hello!',
+                    sendAnonBtn: 'Send anonymously',
+                    sendingAnonBtn: 'Sending...',
+                    anonSentToast: 'Message sent ({ref})! Thank you for your feedback.',
+                    anonTooShortToast: 'Please enter at least 3 characters',
+                    anonRateLimitToast: 'Too many submissions in a row — please wait a moment',
+                    anonOfflineFallbackToast: 'You are offline — please send via the Email tab',
+                    anonUnavailableFallbackToast: 'Anonymous delivery is temporarily unavailable — please use the Email tab',
+                    enterMessageToast: 'Please enter a message before sending',
+                    mailRef: 'Reference ID: {ref}',
+                    mailDate: 'Date: {date}',
                     mailVersion: 'App version: {version}',
                     mailCounts: 'Decks: {decks} · Cards: {cards}',
-                    openingToast: 'Opening email client for {email}...',
-                    emailCopiedToast: 'Email copied: {email}',
-                    writeManualToast: 'Email: {email}'
+                    openingToast: 'Opening email client for {email}...'
                 },
                 streak: {
                     title: 'Activity Streak',
@@ -3325,6 +3399,14 @@
                     btnUnlitStreakTitle: '{days}-day streak. Today: {done}/{target} cards to extend it.',
                     btnUnlitZeroTitle: 'Today: {done}/{target} cards. Flip or rate cards to light your streak.',
                     dailyGoalLabel: 'Daily goal',
+                    dailyGoalSelectLabel: 'Cards per day:',
+                    goal5: '5 cards',
+                    goal10: '10 cards',
+                    goal15: '15 cards',
+                    goal20: '20 cards',
+                    goal30: '30 cards',
+                    goal50: '50 cards',
+                    dailyGoalUpdatedToast: 'Daily goal set to {target} cards',
                     dailyGoalCount: '{done} of {target} cards',
                     dailyGoalDone: '{done} of {target} ✓',
                     ignitedToast: 'Streak lit! Current run: {days} d.',
@@ -3414,7 +3496,7 @@
                     promoTitle: 'About & APK',
                     promoSub: 'Promo page, iPhone Safari, and Android APK',
                     feedbackTitle: 'Feedback',
-                    feedbackSub: 'Ideas, bug reports, or questions via email',
+                    feedbackSub: 'Ideas, bugs, complaints, or reviews',
                     privacyPdfTitle: 'Privacy Policy',
                     privacyPdfSub: 'Data handling & storage',
                     termsTitle: 'Terms of Use',
@@ -3422,7 +3504,7 @@
                 },
                 legal: {
                     modalTitle: 'Terms of Use',
-                    termsHtml: '<p><b>Terms of Use.</b> Smart Cards (v' + APP_VERSION + ') is provided for personal and educational study.</p><p><b>Responsibility.</b> You are responsible for backing up your decks (.json file in Share) and managing your own Gemini API key quota.</p><p><b>Operator & Contact.</b> Andrey Kocheshkov · <b>ad.kocheshkov@gmail.com</b>.</p>'
+                    termsHtml: '<p><b>Terms of Use.</b> Smart Cards (v' + APP_VERSION + ') is provided free of charge for personal and educational study. Users under 18 should use AI features, external chats, and API keys only with parental/guardian consent and supervision.</p><p><b>Data & External AI.</b> Your decks and study history remain locally on your device — the developer does not collect or store your study materials. When you trigger AI generation or open an external chat, your text or image is sent to the chosen AI provider solely at your initiative.</p><p><b>AI Accuracy & Backups.</b> AI models can make factual mistakes — verify generated cards before studying. We recommend saving .json backups in Share; personal API key quotas are managed by the key holder.</p><p><b>Operator & Support.</b> Andrey Kocheshkov · <b>ad.kocheshkov@gmail.com</b> (responses within 10 calendar days).</p>'
                 },
                 storageErr: 'Could not save to browser storage',
                 createDeckFirst: 'Create a deck first',
@@ -3477,14 +3559,14 @@
                     s2Tip: '100% free and works with any AI assistant right away.',
                     s3Card1Title: 'Free Gemini API key',
                     s3Card1Desc: 'Takes 1 minute in Google AI Studio and stays strictly on your device.',
-                    s3Card2Title: 'Built-in Cloudflare proxy',
+                    s3Card2Title: 'Built-in secure connection',
                     s3Card2Desc: 'Works smoothly out of the box even where direct Google API access is restricted.',
                     s3Card3Title: 'Textbook photos & Auto count',
                     s3Card3Desc: 'Attach a photo of a word list — Gemini counts every item and generates exact cards.',
                     s3SetupKeyBtn: 'Open API Key Settings',
                     s3Title: 'AI with Gemini API key: 1-tap & photo scan',
                     s3Desc: 'Connect your free Google AI Studio key once to generate cards directly inside the app — including from photos of books or notebooks, with automatic Flash-Lite fallback.',
-                    s3Tip: 'Tap the key icon in the top bar anytime to configure or test your connection.',
+                    s3Tip: 'Tap the key icon in the top bar anytime. Always double-check AI-generated answers before studying.',
                     s4PromptTap: 'Tap the card below to flip it:',
                     s4QuestionBadge: 'QUESTION',
                     s4AnswerBadge: 'ANSWER',
@@ -3497,10 +3579,10 @@
                     s4Desc: 'Tap or swipe to flip cards, star hard ones to focus with "Hard only", swap Question/Answer sides, and shuffle the deck.',
                     s4Tip: 'Use the Editor tab to tweak cards or bulk-import text lists offline.',
                     s5StreakCount: 'Streak: 7 days in a row',
-                    s5FreezeBadge: 'Freezes: 2/3',
-                    s5GoalRow: 'Daily goal: 10 cards or 1 block · Reminder 20:00',
+                    s5FreezeBadge: 'Freezes: 1/3',
+                    s5GoalRow: 'Daily goal: 5–50 cards (default 10) or 1 block · Reminder 20:00',
                     s5Title: 'Daily streak, freezes & Push alerts',
-                    s5Desc: 'Review 10 cards (or finish 1 block) daily to light your streak. Earn 1 freeze every 7 active days (max 3) to protect your run on busy days.',
+                    s5Desc: 'Complete your daily card goal (5–50 cards, default 10) or finish 1 block daily to light your streak. Earn 1 freeze every 7 active days (max 3) to protect your run on busy days.',
                     s5Tip: 'Set your exact reminder time (HH:MM) to receive background Push alerts.',
                     s6DocxTitle: 'Word (.docx), .txt & code',
                     s6DocxSub: 'Send any deck to classmates or students in one tap.',
@@ -3574,6 +3656,10 @@
             const fbVer = getEl('feedback-version-sub');
             if (fbVer) fbVer.textContent = t('feedback.subtitle', { version: APP_VERSION });
 
+            if (typeof updateFeedbackModeUI === 'function') {
+                updateFeedbackModeUI();
+            }
+
             updateDrawerStatusLabels();
 
             // Сбрасываем кэшированные сигнатуры селекторов, чтобы перерисовать локализованные пункты («Все блоки» и т.п.)
@@ -3628,8 +3714,16 @@
 
         let isCardFlipped = false;
 
+        const SAFE_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+        function sanitizeSafeId(rawId, fallbackPrefix) {
+            const candidate = typeof rawId === 'string' ? rawId.trim() : '';
+            if (SAFE_ID_RE.test(candidate)) return candidate;
+            return uid(fallbackPrefix);
+        }
+
         function uid(prefix) {
-            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const safePrefix = String(prefix || 'id').replace(/[^a-zA-Z0-9_-]/g, '') || 'id';
+            return `${safePrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         }
 
         function safeStorageGet(key) {
@@ -3941,26 +4035,155 @@
             }
         }
 
+        function sanitizeHierarchyState(rawData, rawUi) {
+            const deckIdMap = new Map();
+            const blockIdMaps = new Map();
+            const usedDeckIds = new Set();
+            const sanitizedDecks = [];
+            let dirty = false;
+
+            const rawDecks = Array.isArray(rawData?.decks) ? rawData.decks : [];
+            rawDecks.forEach((rawDeck, dIdx) => {
+                if (!rawDeck || typeof rawDeck !== 'object') { dirty = true; return; }
+                const name = String(rawDeck.name || '').trim();
+                if (!name) { dirty = true; return; }
+                const origDeckId = typeof rawDeck.id === 'string' ? rawDeck.id.trim() : '';
+                let deckId = sanitizeSafeId(origDeckId, `deck_${dIdx}`);
+                if (deckId !== origDeckId) dirty = true;
+                while (usedDeckIds.has(deckId)) {
+                    deckId = uid(`deck_${dIdx}`);
+                    dirty = true;
+                }
+                usedDeckIds.add(deckId);
+                if (origDeckId) deckIdMap.set(origDeckId, deckId);
+
+                const blkMap = new Map();
+                blockIdMaps.set(deckId, blkMap);
+                const usedBlockIds = new Set();
+                const sanitizedBlocks = [];
+                const rawBlocks = Array.isArray(rawDeck.blocks) ? rawDeck.blocks : [];
+                rawBlocks.forEach((rawBlk, bIdx) => {
+                    if (!rawBlk || typeof rawBlk !== 'object') { dirty = true; return; }
+                    const blkName = String(rawBlk.name || '').trim();
+                    if (!blkName) { dirty = true; return; }
+                    const origBlkId = typeof rawBlk.id === 'string' ? rawBlk.id.trim() : '';
+                    let blkId = sanitizeSafeId(origBlkId, `blk_${bIdx}`);
+                    if (blkId !== origBlkId) dirty = true;
+                    while (usedBlockIds.has(blkId)) {
+                        blkId = uid(`blk_${bIdx}`);
+                        dirty = true;
+                    }
+                    usedBlockIds.add(blkId);
+                    if (origBlkId) blkMap.set(origBlkId, blkId);
+                    sanitizedBlocks.push({ id: blkId, name: blkName });
+                });
+
+                if (sanitizedBlocks.length === 0) {
+                    sanitizedBlocks.push({ id: uid(`blk_def_${dIdx}`), name: t('common.blockDefault') });
+                    dirty = true;
+                }
+                sanitizedDecks.push({ id: deckId, name, blocks: sanitizedBlocks });
+            });
+
+            const decksById = new Map(sanitizedDecks.map(d => [d.id, d]));
+            const usedCardIds = new Set();
+            const sanitizedCards = [];
+            const rawCards = Array.isArray(rawData?.cards) ? rawData.cards : [];
+            rawCards.forEach((rawCard, cIdx) => {
+                if (!rawCard || typeof rawCard !== 'object') { dirty = true; return; }
+                const q = String(rawCard.question || '').trim();
+                const a = String(rawCard.answer || '').trim();
+                if (!q || !a) { dirty = true; return; }
+                const mappedDeckId = deckIdMap.get(String(rawCard.deckId || '').trim()) || String(rawCard.deckId || '').trim();
+                const deck = decksById.get(mappedDeckId);
+                if (!deck) { dirty = true; return; }
+
+                const blkMap = blockIdMaps.get(deck.id);
+                const rawBlkId = String(rawCard.blockId || '').trim();
+                let blockId = (blkMap && blkMap.get(rawBlkId)) || rawBlkId;
+                if (!deck.blocks.some(b => b.id === blockId)) {
+                    blockId = deck.blocks[0].id;
+                    dirty = true;
+                }
+
+                const origCardId = typeof rawCard.id === 'string' ? rawCard.id.trim() : '';
+                let cardId = sanitizeSafeId(origCardId, `crd_${cIdx}`);
+                if (cardId !== origCardId) dirty = true;
+                while (usedCardIds.has(cardId)) {
+                    cardId = uid(`crd_${cIdx}`);
+                    dirty = true;
+                }
+                usedCardIds.add(cardId);
+
+                const orderVal = Number(rawCard.order);
+                sanitizedCards.push({
+                    id: cardId,
+                    deckId: deck.id,
+                    blockId,
+                    question: q,
+                    answer: a,
+                    isHard: Boolean(rawCard.isHard),
+                    order: Number.isFinite(orderVal) ? orderVal : sanitizedCards.length
+                });
+            });
+
+            const nextUi = {};
+            if (rawUi && typeof rawUi === 'object') {
+                if (typeof rawUi.activeTab === 'string' && TAB_ORDER.includes(rawUi.activeTab)) {
+                    nextUi.activeTab = rawUi.activeTab;
+                }
+                const rawStudyDeck = typeof rawUi.studyDeckId === 'string' ? rawUi.studyDeckId.trim() : '';
+                nextUi.studyDeckId = deckIdMap.get(rawStudyDeck) || (decksById.has(rawStudyDeck) ? rawStudyDeck : '');
+                const studyBlkMap = blockIdMaps.get(nextUi.studyDeckId);
+                const rawStudyBlk = typeof rawUi.studyBlockId === 'string' ? rawUi.studyBlockId.trim() : 'all';
+                nextUi.studyBlockId = rawStudyBlk === 'all' ? 'all' : ((studyBlkMap && studyBlkMap.get(rawStudyBlk)) || (SAFE_ID_RE.test(rawStudyBlk) ? rawStudyBlk : 'all'));
+                if (typeof rawUi.studyOnlyHard === 'boolean') nextUi.studyOnlyHard = rawUi.studyOnlyHard;
+                if (typeof rawUi.studySwapQA === 'boolean') nextUi.studySwapQA = rawUi.studySwapQA;
+                if (Number.isFinite(Number(rawUi.studyIndex))) nextUi.studyIndex = Math.max(0, Math.floor(Number(rawUi.studyIndex)));
+
+                const rawEdDeck = typeof rawUi.editorDeckId === 'string' ? rawUi.editorDeckId.trim() : '';
+                nextUi.editorDeckId = deckIdMap.get(rawEdDeck) || (decksById.has(rawEdDeck) ? rawEdDeck : '');
+                const edBlkMap = blockIdMaps.get(nextUi.editorDeckId);
+                const rawEdBlk = typeof rawUi.editorBlockId === 'string' ? rawUi.editorBlockId.trim() : 'all';
+                nextUi.editorBlockId = rawEdBlk === 'all' ? 'all' : ((edBlkMap && edBlkMap.get(rawEdBlk)) || (SAFE_ID_RE.test(rawEdBlk) ? rawEdBlk : 'all'));
+            }
+
+            return { data: { decks: sanitizedDecks, cards: sanitizedCards }, uiPatch: nextUi, dirty };
+        }
+
         function loadAllFromStorage() {
+            let loadedRawData = null;
             try {
                 const rawData = localStorage.getItem(STORAGE_KEY_DATA);
                 if (rawData) {
                     const parsed = JSON.parse(rawData);
                     if (parsed && Array.isArray(parsed.decks) && Array.isArray(parsed.cards)) {
-                        appData = parsed;
+                        loadedRawData = parsed;
                     }
                 }
             } catch (e) {
                 appData = { decks: [], cards: [] };
             }
 
+            let parsedUI = null;
             try {
                 const rawUI = localStorage.getItem(STORAGE_KEY_UI);
                 if (rawUI) {
-                    const parsedUI = JSON.parse(rawUI);
-                    uiState = { ...uiState, ...parsedUI };
+                    parsedUI = JSON.parse(rawUI);
                 }
             } catch (e) {}
+
+            if (loadedRawData) {
+                const cleaned = sanitizeHierarchyState(loadedRawData, parsedUI);
+                appData = cleaned.data;
+                uiState = { ...uiState, ...cleaned.uiPatch };
+                if (cleaned.dirty) {
+                    safeStorageSet(STORAGE_KEY_DATA, JSON.stringify(appData));
+                }
+            } else if (parsedUI && typeof parsedUI === 'object') {
+                const cleanedUi = sanitizeHierarchyState({ decks: [], cards: [] }, parsedUI).uiPatch;
+                uiState = { ...uiState, ...cleanedUi };
+            }
         }
 
         function saveAllToStorage() {
@@ -4080,6 +4303,7 @@
             renderDecksTab();
             renderStudyTab();
             renderAITabSelectors();
+            syncAIOfflineOverlay();
             renderEditorTab();
             if (uiState.activeTab === 'share') {
                 renderShareTab();
@@ -4091,13 +4315,35 @@
             return (localStorage.getItem(STORAGE_KEY_API_KEY) || '').trim();
         }
 
-        function normalizeProxyUrl(rawUrl) {
-            let url = String(rawUrl || '').trim();
-            if (!url) return '';
-            if (!/^https?:\/\//i.test(url)) {
-                url = 'https://' + url;
+        function parseCustomProxyUrl(rawUrl) {
+            let trimmed = String(rawUrl || '').trim();
+            if (!trimmed) {
+                return { valid: true, url: '' };
             }
-            return url.replace(/\/+$/, '');
+            if (/^http:\/\//i.test(trimmed)) {
+                return { valid: false, url: '', reason: 'not_https' };
+            }
+            if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) {
+                trimmed = 'https://' + trimmed;
+            }
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol !== 'https:' || !parsed.hostname) {
+                    return { valid: false, url: '', reason: 'not_https' };
+                }
+                if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+                    return { valid: false, url: '', reason: 'invalid' };
+                }
+                const cleanPath = parsed.pathname.replace(/\/+$/, '');
+                return { valid: true, url: `${parsed.origin}${cleanPath}` };
+            } catch (e) {
+                return { valid: false, url: '', reason: 'invalid' };
+            }
+        }
+
+        function normalizeProxyUrl(rawUrl) {
+            const res = parseCustomProxyUrl(rawUrl);
+            return res.valid ? res.url : '';
         }
 
         function getSavedProxyUrl() {
@@ -4109,7 +4355,8 @@
         function isUsingCustomProxy() {
             const raw = (safeStorageGet(STORAGE_KEY_PROXY_URL) || '').trim();
             if (!raw || raw === DIRECT_PROXY_SENTINEL) return false;
-            return normalizeProxyUrl(raw) !== DEFAULT_CF_PROXY_URL;
+            const clean = normalizeProxyUrl(raw);
+            return Boolean(clean && clean !== DEFAULT_CF_PROXY_URL);
         }
 
         function getSavedModel() {
@@ -4144,9 +4391,11 @@
         }
 
         function buildGeminiEndpoint(apiKey, proxyUrl, modelName = getSavedModel()) {
-            const path = `/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            if (proxyUrl) {
-                return `${proxyUrl}${path}`;
+            const safeModel = GEMINI_MODEL_LABELS[modelName] ? modelName : GEMINI_DEFAULT_MODEL;
+            const path = `/v1beta/models/${safeModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const safeProxy = normalizeProxyUrl(proxyUrl);
+            if (safeProxy) {
+                return `${safeProxy}${path}`;
             }
             return `https://generativelanguage.googleapis.com${path}`;
         }
@@ -4235,13 +4484,16 @@
             const directCb = document.getElementById('cf-proxy-direct-checkbox');
             const proxyInput = document.getElementById('cf-proxy-modal-input');
             if (directCb && directCb.checked) {
-                return { storageValue: DIRECT_PROXY_SENTINEL, effectiveProxy: '' };
+                return { valid: true, storageValue: DIRECT_PROXY_SENTINEL, effectiveProxy: '' };
             }
-            const normalized = normalizeProxyUrl(proxyInput ? proxyInput.value : '');
-            if (!normalized || normalized === DEFAULT_CF_PROXY_URL) {
-                return { storageValue: '', effectiveProxy: DEFAULT_CF_PROXY_URL };
+            const parsed = parseCustomProxyUrl(proxyInput ? proxyInput.value : '');
+            if (!parsed.valid) {
+                return { valid: false, storageValue: '', effectiveProxy: '' };
             }
-            return { storageValue: normalized, effectiveProxy: normalized };
+            if (!parsed.url || parsed.url === DEFAULT_CF_PROXY_URL) {
+                return { valid: true, storageValue: '', effectiveProxy: DEFAULT_CF_PROXY_URL };
+            }
+            return { valid: true, storageValue: parsed.url, effectiveProxy: parsed.url };
         }
 
         function openApiKeyModal() {
@@ -4288,7 +4540,15 @@
                 return;
             }
 
-            const { storageValue, effectiveProxy } = getModalProxySelection();
+            const proxySel = getModalProxySelection();
+            if (!proxySel.valid) {
+                const detailsEl = document.getElementById('cf-proxy-advanced-details');
+                if (detailsEl) detailsEl.open = true;
+                showToast(t('apiModal.invalidProxyHttpsToast'));
+                return;
+            }
+
+            const { storageValue, effectiveProxy } = proxySel;
             safeStorageSet(STORAGE_KEY_API_KEY, keyVal);
             persistProxyChoice(storageValue);
 
@@ -4322,7 +4582,15 @@
                 return;
             }
 
-            const { storageValue, effectiveProxy } = getModalProxySelection();
+            const proxySel = getModalProxySelection();
+            if (!proxySel.valid) {
+                const detailsEl = document.getElementById('cf-proxy-advanced-details');
+                if (detailsEl) detailsEl.open = true;
+                showToast(t('apiModal.invalidProxyHttpsToast'));
+                return;
+            }
+
+            const { storageValue, effectiveProxy } = proxySel;
 
             testBtn.disabled = true;
             testBtn.textContent = t('apiModal.testingBtn');
@@ -4552,10 +4820,34 @@
             }
         }
 
+        function bindDecksTabActions(container) {
+            if (!container || container.dataset.actionsBound === '1') return;
+            container.dataset.actionsBound = '1';
+            container.addEventListener('click', (e) => {
+                const btn = e.target && typeof e.target.closest === 'function'
+                    ? e.target.closest('[data-deck-action]')
+                    : null;
+                if (!btn || !container.contains(btn)) return;
+                const action = btn.getAttribute('data-deck-action');
+                const deckId = btn.getAttribute('data-deck-id') || '';
+                const blockId = btn.getAttribute('data-block-id') || '';
+                if (action === 'study-block') goToStudyBlock(deckId, blockId);
+                else if (action === 'add-card') openCardModal('add', deckId, blockId);
+                else if (action === 'edit-block') openBlockModal('edit', deckId, blockId);
+                else if (action === 'delete-block') confirmDeleteBlock(deckId, blockId);
+                else if (action === 'toggle-blocks') toggleDeckBlocks(deckId);
+                else if (action === 'study-deck') goToStudyDeck(deckId);
+                else if (action === 'edit-deck') openDeckModal('edit', deckId);
+                else if (action === 'delete-deck') confirmDeleteDeck(deckId);
+                else if (action === 'add-block') openBlockModal('add', deckId);
+            });
+        }
+
         function renderDecksTab() {
             const emptyEl = getEl('decks-empty-state');
             const popEl = getEl('decks-populated-state');
             const container = getEl('decks-list-container');
+            bindDecksTabActions(container);
 
             if (appData.decks.length === 0) {
                 emptyEl.classList.remove('hidden');
@@ -4586,25 +4878,27 @@
             const addBlockBtnText = escapeHtml(t('decks.addBlockBtn'));
 
             container.innerHTML = appData.decks.map(deck => {
+                const safeDeckId = escapeHtml(deck.id);
                 const deckTotal = deckCardCounts.get(deck.id) || 0;
                 const isExpanded = expandedDeckIds.has(deck.id);
                 const blocksHtml = deck.blocks.map(blk => {
+                    const safeBlkId = escapeHtml(blk.id);
                     const blkCount = blockCardCounts.get(`${deck.id}\0${blk.id}`) || 0;
                     const blkCountLabel = escapeHtml(t('decks.cardsShort', { count: blkCount }));
                     return `
                         <div class="flex items-center justify-between gap-2 sc-surface-2 px-3.5 py-2.5 rounded-xl">
-                            <button onclick="goToStudyBlock('${deck.id}', '${blk.id}')" class="flex-1 text-left flex items-center gap-2 min-w-0">
+                            <button type="button" data-deck-action="study-block" data-deck-id="${safeDeckId}" data-block-id="${safeBlkId}" class="flex-1 text-left flex items-center gap-2 min-w-0">
                                 <span class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(blk.name)}</span>
                                 <span class="text-[11px] font-medium sc-text-muted shrink-0">${blkCountLabel}</span>
                             </button>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="openCardModal('add', '${deck.id}', '${blk.id}')" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors" title="${addCardTitle}">
+                                <button type="button" data-deck-action="add-card" data-deck-id="${safeDeckId}" data-block-id="${safeBlkId}" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors" title="${addCardTitle}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                                 </button>
-                                <button onclick="openBlockModal('edit', '${deck.id}', '${blk.id}')" class="p-1.5 rounded-lg sc-text-muted hover:opacity-80 transition-opacity" title="${renameBlockTitle}">
+                                <button type="button" data-deck-action="edit-block" data-deck-id="${safeDeckId}" data-block-id="${safeBlkId}" class="p-1.5 rounded-lg sc-text-muted hover:opacity-80 transition-opacity" title="${renameBlockTitle}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 </button>
-                                <button onclick="confirmDeleteBlock('${deck.id}', '${blk.id}')" class="p-1.5 rounded-lg sc-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="${deleteBlockTitle}">
+                                <button type="button" data-deck-action="delete-block" data-deck-id="${safeDeckId}" data-block-id="${safeBlkId}" class="p-1.5 rounded-lg sc-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="${deleteBlockTitle}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </div>
@@ -4617,9 +4911,9 @@
                 return `
                     <div class="sc-surface rounded-3xl p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-2">
-                            <button type="button" id="deck-toggle-btn-${deck.id}" onclick="toggleDeckBlocks('${deck.id}')" class="flex-1 min-w-0 flex items-center gap-2.5 text-left" aria-expanded="${isExpanded}" aria-controls="deck-blocks-wrap-${deck.id}" title="${toggleBlocksTitle}">
+                            <button type="button" id="deck-toggle-btn-${safeDeckId}" data-deck-action="toggle-blocks" data-deck-id="${safeDeckId}" class="flex-1 min-w-0 flex items-center gap-2.5 text-left" aria-expanded="${isExpanded}" aria-controls="deck-blocks-wrap-${safeDeckId}" title="${toggleBlocksTitle}">
                                 <span class="w-8 h-8 rounded-xl sc-btn-secondary flex items-center justify-center shrink-0 transition-colors">
-                                    <svg id="deck-chevron-${deck.id}" class="w-4 h-4 deck-chevron" style="transform: rotate(${isExpanded ? '180deg' : '0deg'});" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <svg id="deck-chevron-${safeDeckId}" class="w-4 h-4 deck-chevron" style="transform: rotate(${isExpanded ? '180deg' : '0deg'});" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                     </svg>
                                 </span>
@@ -4629,26 +4923,26 @@
                                 </div>
                             </button>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="goToStudyDeck('${deck.id}')" class="px-3 py-1.5 rounded-xl sc-btn-tint text-xs font-bold transition-colors">
+                                <button type="button" data-deck-action="study-deck" data-deck-id="${safeDeckId}" class="px-3 py-1.5 rounded-xl sc-btn-tint text-xs font-bold transition-colors">
                                     ${studyLabel}
                                 </button>
-                                <button onclick="openDeckModal('edit', '${deck.id}')" class="p-2 rounded-xl sc-text-muted hover:opacity-80 transition-opacity" title="${renameDeckTitle}">
+                                <button type="button" data-deck-action="edit-deck" data-deck-id="${safeDeckId}" class="p-2 rounded-xl sc-text-muted hover:opacity-80 transition-opacity" title="${renameDeckTitle}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 </button>
-                                <button onclick="confirmDeleteDeck('${deck.id}')" class="p-2 rounded-xl sc-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="${deleteDeckTitle}">
+                                <button type="button" data-deck-action="delete-deck" data-deck-id="${safeDeckId}" class="p-2 rounded-xl sc-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="${deleteDeckTitle}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </div>
                         </div>
 
-                        <div id="deck-blocks-wrap-${deck.id}" class="deck-blocks-collapse" style="max-height: ${isExpanded ? 'none' : '0px'}; opacity: ${isExpanded ? '1' : '0'};${isExpanded ? '' : ' pointer-events: none;'}" aria-hidden="${!isExpanded}">
+                        <div id="deck-blocks-wrap-${safeDeckId}" class="deck-blocks-collapse" style="max-height: ${isExpanded ? 'none' : '0px'}; opacity: ${isExpanded ? '1' : '0'};${isExpanded ? '' : ' pointer-events: none;'}" aria-hidden="${!isExpanded}">
                             <div class="pt-3.5 space-y-2.5">
                                 <div class="space-y-2">
                                     ${blocksHtml || `<p class="text-xs sc-text-muted italic py-1">${emptyBlocksText}</p>`}
                                 </div>
 
                                 <div class="pt-1">
-                                    <button onclick="openBlockModal('add', '${deck.id}')" class="w-full py-2.5 px-3 rounded-xl sc-border-dashed text-xs font-semibold sc-text-muted hover:opacity-80 transition-opacity flex items-center justify-center gap-1.5">
+                                    <button type="button" data-deck-action="add-block" data-deck-id="${safeDeckId}" class="w-full py-2.5 px-3 rounded-xl sc-border-dashed text-xs font-semibold sc-text-muted hover:opacity-80 transition-opacity flex items-center justify-center gap-1.5">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                                         <span>${addBlockBtnText}</span>
                                     </button>
@@ -4899,7 +5193,7 @@
                 if (deckSelect.dataset.renderSig !== deckSig) {
                     deckSelect.innerHTML = appData.decks.map(d => {
                         const count = deckCardCounts.get(d.id) || 0;
-                        return `<option value="${d.id}">${escapeHtml(d.name)} (${count})</option>`;
+                        return `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)} (${count})</option>`;
                     }).join('');
                     deckSelect.dataset.renderSig = deckSig;
                 }
@@ -4914,7 +5208,7 @@
                         blockSelect.innerHTML = `<option value="all">${escapeHtml(t('study.allBlocksCount', { count: deckTotal }))}</option>` +
                             currentDeck.blocks.map(b => {
                                 const bCount = blockCardCounts.get(b.id) || 0;
-                                return `<option value="${b.id}">${escapeHtml(b.name)} (${bCount})</option>`;
+                                return `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${bCount})</option>`;
                             }).join('');
                         blockSelect.dataset.renderSig = blockSig;
                     }
@@ -6240,7 +6534,7 @@
             const deckSelect = getEl('editor-deck-select');
             const deckSig = appData.decks.map(d => `${d.id}:${d.name}`).join('|');
             if (deckSelect.dataset.renderSig !== deckSig) {
-                deckSelect.innerHTML = appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+                deckSelect.innerHTML = appData.decks.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join('');
                 deckSelect.dataset.renderSig = deckSig;
             }
             deckSelect.value = uiState.editorDeckId;
@@ -6251,13 +6545,30 @@
                 const blockSig = `${currentLang}:${deck.id}:` + deck.blocks.map(b => `${b.id}:${b.name}`).join('|');
                 if (blockSelect.dataset.renderSig !== blockSig) {
                     blockSelect.innerHTML = `<option value="all">${escapeHtml(t('editor.allBlocksDeck'))}</option>` +
-                        deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+                        deck.blocks.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
                     blockSelect.dataset.renderSig = blockSig;
                 }
                 blockSelect.value = uiState.editorBlockId;
             }
 
             renderEditorList();
+        }
+
+        function bindEditorListActions(listEl) {
+            if (!listEl || listEl.dataset.actionsBound === '1') return;
+            listEl.dataset.actionsBound = '1';
+            listEl.addEventListener('click', (e) => {
+                const btn = e.target && typeof e.target.closest === 'function'
+                    ? e.target.closest('[data-card-action]')
+                    : null;
+                if (!btn || !listEl.contains(btn)) return;
+                const action = btn.getAttribute('data-card-action');
+                const deckId = btn.getAttribute('data-deck-id') || '';
+                const blockId = btn.getAttribute('data-block-id') || '';
+                const cardId = btn.getAttribute('data-card-id') || '';
+                if (action === 'edit') openCardModal('edit', deckId, blockId, cardId);
+                else if (action === 'delete') confirmDeleteCard(cardId);
+            });
         }
 
         function onEditorDeckChange() {
@@ -6278,6 +6589,7 @@
 
         function renderEditorList() {
             const listEl = getEl('editor-cards-list');
+            bindEditorListActions(listEl);
             const query = getEl('editor-search-input').value.toLowerCase().trim();
             const deckId = getEl('editor-deck-select').value;
             const blockId = getEl('editor-block-select').value;
@@ -6303,6 +6615,9 @@
 
             listEl.innerHTML = filtered.map(c => {
                 const blockName = blockNamesById.get(c.blockId) || t('common.block');
+                const safeDeckId = escapeHtml(c.deckId);
+                const safeBlockId = escapeHtml(c.blockId);
+                const safeCardId = escapeHtml(c.id);
                 return `
                     <div class="sc-surface rounded-2xl p-4 space-y-2">
                         <div class="flex items-center justify-between gap-2">
@@ -6310,10 +6625,10 @@
                                 ${escapeHtml(blockName)}
                             </span>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="openCardModal('edit', '${c.deckId}', '${c.blockId}', '${c.id}')" class="p-2 rounded-xl sc-text-muted hover:opacity-80 transition-colors" title="${escapeHtml(t('common.edit'))}">
+                                <button type="button" data-card-action="edit" data-deck-id="${safeDeckId}" data-block-id="${safeBlockId}" data-card-id="${safeCardId}" class="p-2 rounded-xl sc-text-muted hover:opacity-80 transition-colors" title="${escapeHtml(t('common.edit'))}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 </button>
-                                <button onclick="confirmDeleteCard('${c.id}')" class="p-2 rounded-xl sc-text-muted hover:text-rose-600 transition-colors" title="${escapeHtml(t('common.delete'))}">
+                                <button type="button" data-card-action="delete" data-card-id="${safeCardId}" class="p-2 rounded-xl sc-text-muted hover:text-rose-600 transition-colors" title="${escapeHtml(t('common.delete'))}">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                             </div>
@@ -6334,7 +6649,7 @@
             }
 
             const deckSelect = document.getElementById('mass-import-deck');
-            deckSelect.innerHTML = appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            deckSelect.innerHTML = appData.decks.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join('');
             deckSelect.value = uiState.editorDeckId || appData.decks[0].id;
 
             onMassImportDeckChange();
@@ -6354,7 +6669,7 @@
                 saveAllToStorage();
             }
 
-            blockSelect.innerHTML = deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+            blockSelect.innerHTML = deck.blocks.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
             if (uiState.editorBlockId !== 'all' && deck.blocks.some(b => b.id === uiState.editorBlockId)) {
                 blockSelect.value = uiState.editorBlockId;
             }
@@ -6425,7 +6740,7 @@
 
             const targetDeckId = deckId || uiState.editorDeckId || appData.decks[0].id;
             const deckSelect = document.getElementById('card-modal-deck');
-            deckSelect.innerHTML = appData.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            deckSelect.innerHTML = appData.decks.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join('');
             deckSelect.value = targetDeckId;
 
             onCardModalDeckChange(blockId);
@@ -6464,7 +6779,7 @@
                 saveAllToStorage();
             }
 
-            blockSelect.innerHTML = deck.blocks.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+            blockSelect.innerHTML = deck.blocks.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');
             if (preferredBlockId && deck.blocks.some(b => b.id === preferredBlockId)) {
                 blockSelect.value = preferredBlockId;
             } else if (uiState.editorBlockId !== 'all' && deck.blocks.some(b => b.id === uiState.editorBlockId)) {
@@ -6574,7 +6889,7 @@
             const sel = document.getElementById('share-deck-select');
             const prev = sel.value;
             let opts = `<option value="__all__">${escapeHtml(t('share.allDecksOpt', { count: appData.decks.length }))}</option>`;
-            opts += appData.decks.map(d => `<option value="${d.id}">${escapeHtml(t('share.singleDeckOpt', { name: d.name }))}</option>`).join('');
+            opts += appData.decks.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(t('share.singleDeckOpt', { name: d.name }))}</option>`).join('');
             sel.innerHTML = opts;
             if (prev === '__all__' || appData.decks.some(d => d.id === prev)) {
                 sel.value = prev;
@@ -6628,7 +6943,29 @@
         function updateExportText() {
             const area = getEl('export-json-textarea');
             const { exportObj } = getSelectedExportPayload();
-            area.value = exportObj.length > 0 ? JSON.stringify(exportObj) : "";
+            const hasExport = exportObj.length > 0;
+            area.value = hasExport ? JSON.stringify(exportObj) : "";
+
+            const copyBtn = document.getElementById('share-copy-code-btn');
+            if (copyBtn) {
+                copyBtn.disabled = !hasExport;
+                copyBtn.setAttribute('aria-disabled', hasExport ? 'false' : 'true');
+                copyBtn.classList.toggle('opacity-50', !hasExport);
+                copyBtn.classList.toggle('cursor-not-allowed', !hasExport);
+            }
+
+            const deckSel = document.getElementById('share-deck-select');
+            if (deckSel) {
+                deckSel.disabled = !hasExport;
+                deckSel.classList.toggle('opacity-50', !hasExport);
+            }
+
+            document.querySelectorAll('.share-export-action-btn').forEach(btn => {
+                btn.disabled = !hasExport;
+                btn.setAttribute('aria-disabled', hasExport ? 'false' : 'true');
+                btn.classList.toggle('opacity-50', !hasExport);
+                btn.classList.toggle('cursor-not-allowed', !hasExport);
+            });
         }
 
         function buildShareFileName(exportObj, ext) {
@@ -7228,13 +7565,36 @@
             return builder.finalize();
         }
 
+        const MAX_SHARE_FILE_BYTES = 10 * 1024 * 1024;
+        const MAX_DOCX_XML_BYTES = 15 * 1024 * 1024;
+
         async function inflateDeflateRaw(compressedBytes) {
             if (typeof DecompressionStream === 'undefined') {
                 throw new Error('DecompressionStream unsupported');
             }
             const stream = new Blob([compressedBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-            const buf = await new Response(stream).arrayBuffer();
-            return new Uint8Array(buf);
+            const reader = stream.getReader();
+            const chunks = [];
+            let totalBytes = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength) {
+                    totalBytes += value.byteLength;
+                    if (totalBytes > MAX_DOCX_XML_BYTES) {
+                        try { await reader.cancel(); } catch (e) {}
+                        throw new Error('DOCX XML exceeds safe size limit');
+                    }
+                    chunks.push(value);
+                }
+            }
+            const out = new Uint8Array(totalBytes);
+            let offset = 0;
+            for (const chunk of chunks) {
+                out.set(chunk, offset);
+                offset += chunk.byteLength;
+            }
+            return out;
         }
 
         async function extractDocxDocumentXml(arrayBuffer) {
@@ -7256,6 +7616,7 @@
 
             const totalEntries = view.getUint16(eocdOffset + 10, true);
             const cdOffset = view.getUint32(eocdOffset + 16, true);
+            if (cdOffset >= bytes.length) throw new Error('Invalid ZIP directory');
             const decoder = new TextDecoder('utf-8');
 
             let cursor = cdOffset;
@@ -7264,6 +7625,7 @@
 
                 const method = view.getUint16(cursor + 10, true);
                 const compSize = view.getUint32(cursor + 20, true);
+                const uncompSize = view.getUint32(cursor + 24, true);
                 const nameLen = view.getUint16(cursor + 28, true);
                 const extraLen = view.getUint16(cursor + 30, true);
                 const commentLen = view.getUint16(cursor + 32, true);
@@ -7271,15 +7633,22 @@
                 const entryName = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLen));
 
                 if (entryName.toLowerCase() === 'word/document.xml') {
+                    if (uncompSize > MAX_DOCX_XML_BYTES || compSize > bytes.length) {
+                        throw new Error('DOCX XML exceeds safe size limit');
+                    }
                     if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034B50) {
                         throw new Error('Invalid local file header');
                     }
                     const lNameLen = view.getUint16(localHeaderOffset + 26, true);
                     const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
                     const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+                    if (dataStart > bytes.length || dataStart + compSize > bytes.length) {
+                        throw new Error('Invalid ZIP data range');
+                    }
                     const dataSlice = bytes.subarray(dataStart, dataStart + compSize);
 
                     if (method === 0) {
+                        if (dataSlice.byteLength > MAX_DOCX_XML_BYTES) throw new Error('DOCX XML exceeds safe size limit');
                         return decoder.decode(dataSlice);
                     } else if (method === 8) {
                         const inflated = await inflateDeflateRaw(dataSlice);
@@ -7572,6 +7941,11 @@
         }
 
         async function processShareFile(file) {
+            if (!file) return;
+            if (typeof file.size === 'number' && file.size > MAX_SHARE_FILE_BYTES) {
+                showToast(t('share.fileTooLargeToast'));
+                return;
+            }
             const fileName = file.name || '';
             const lowerName = fileName.toLowerCase();
             const baseDeckName = fileName.replace(/\.[^.]+$/, '').trim() || t('share.defaultImportedDeck');
@@ -7658,6 +8032,7 @@
                     lastBrokenStreak: streakData.lastBrokenStreak ? { ...streakData.lastBrokenStreak } : null,
                     dailyProgressDate: streakData.dailyProgressDate || '',
                     dailyCardIds: Array.isArray(streakData.dailyCardIds) ? [...streakData.dailyCardIds] : [],
+                    dailyGoal: getDailyStreakGoal(),
                     maxSeenUtcMs: Number(streakData.maxSeenUtcMs) || Date.now()
                 },
                 streakReminder: {
@@ -7744,29 +8119,37 @@
             const sanitizedDecks = [];
             const validDeckBlockPairs = new Set();
             const usedDeckIds = new Set();
+            const deckIdMap = new Map();
+            const blockIdMaps = new Map();
 
             parsed.data.decks.forEach((rawDeck, dIdx) => {
                 if (!rawDeck || typeof rawDeck !== 'object') return;
                 const name = String(rawDeck.name || '').trim();
                 if (!name) return;
-                let deckId = String(rawDeck.id || '').trim() || uid(`deck_${dIdx}`);
+                const origDeckId = typeof rawDeck.id === 'string' ? rawDeck.id.trim() : '';
+                let deckId = sanitizeSafeId(origDeckId, `deck_${dIdx}`);
                 while (usedDeckIds.has(deckId)) {
                     deckId = uid(`deck_${dIdx}`);
                 }
                 usedDeckIds.add(deckId);
+                if (origDeckId) deckIdMap.set(origDeckId, deckId);
 
                 const rawBlocks = Array.isArray(rawDeck.blocks) ? rawDeck.blocks : [];
                 const usedBlockIds = new Set();
+                const blkMap = new Map();
+                blockIdMaps.set(deckId, blkMap);
                 const sanitizedBlocks = [];
                 rawBlocks.forEach((rawBlk, bIdx) => {
                     if (!rawBlk || typeof rawBlk !== 'object') return;
                     const blkName = String(rawBlk.name || '').trim();
                     if (!blkName) return;
-                    let blkId = String(rawBlk.id || '').trim() || uid(`blk_${bIdx}`);
+                    const origBlkId = typeof rawBlk.id === 'string' ? rawBlk.id.trim() : '';
+                    let blkId = sanitizeSafeId(origBlkId, `blk_${bIdx}`);
                     while (usedBlockIds.has(blkId)) {
                         blkId = uid(`blk_${bIdx}`);
                     }
                     usedBlockIds.add(blkId);
+                    if (origBlkId) blkMap.set(origBlkId, blkId);
                     sanitizedBlocks.push({ id: blkId, name: blkName });
                     validDeckBlockPairs.add(`${deckId}\0${blkId}`);
                 });
@@ -7782,25 +8165,31 @@
 
             const decksById = new Map(sanitizedDecks.map(d => [d.id, d]));
             const usedCardIds = new Set();
+            const cardIdMap = new Map();
             const sanitizedCards = [];
             parsed.data.cards.forEach((rawCard, cIdx) => {
                 if (!rawCard || typeof rawCard !== 'object') return;
                 const q = String(rawCard.question || '').trim();
                 const a = String(rawCard.answer || '').trim();
                 if (!q || !a) return;
-                const deck = decksById.get(String(rawCard.deckId || ''));
+                const origDeckRef = String(rawCard.deckId || '').trim();
+                const deck = decksById.get(deckIdMap.get(origDeckRef) || origDeckRef);
                 if (!deck) return;
 
-                let blockId = String(rawCard.blockId || '');
+                const blkMap = blockIdMaps.get(deck.id);
+                const origBlkRef = String(rawCard.blockId || '').trim();
+                let blockId = (blkMap && blkMap.get(origBlkRef)) || origBlkRef;
                 if (!validDeckBlockPairs.has(`${deck.id}\0${blockId}`)) {
                     blockId = deck.blocks[0].id;
                 }
 
-                let cardId = String(rawCard.id || '').trim() || uid(`crd_${cIdx}`);
+                const origCardId = typeof rawCard.id === 'string' ? rawCard.id.trim() : '';
+                let cardId = sanitizeSafeId(origCardId, `crd_${cIdx}`);
                 while (usedCardIds.has(cardId)) {
                     cardId = uid(`crd_${cIdx}`);
                 }
                 usedCardIds.add(cardId);
+                if (origCardId) cardIdMap.set(origCardId, cardId);
 
                 const orderVal = Number(rawCard.order);
                 sanitizedCards.push({
@@ -7826,7 +8215,12 @@
             const todayKey = getLocalDateKey();
             const dailyProgressDate = rawStreak.dailyProgressDate === todayKey ? todayKey : '';
             const dailyCardIds = dailyProgressDate && Array.isArray(rawStreak.dailyCardIds)
-                ? Array.from(new Set(rawStreak.dailyCardIds.filter(id => typeof id === 'string' && id.length > 0)))
+                ? Array.from(new Set(
+                    rawStreak.dailyCardIds
+                        .filter(id => typeof id === 'string' && id.trim().length > 0)
+                        .map(id => cardIdMap.get(id.trim()) || (SAFE_ID_RE.test(id.trim()) ? id.trim() : ''))
+                        .filter(Boolean)
+                ))
                 : [];
             const freezeCountRaw = Number(rawStreak.freezeCount);
             const awardedRaw = Number(rawStreak.awardedMilestones);
@@ -7834,7 +8228,7 @@
             const lastBroken = rawStreak.lastBrokenStreak && typeof rawStreak.lastBrokenStreak.days === 'number'
                 ? {
                     days: Math.max(0, Math.floor(rawStreak.lastBrokenStreak.days)),
-                    brokenAt: String(rawStreak.lastBrokenStreak.brokenAt || ''),
+                    brokeAt: String(rawStreak.lastBrokenStreak.brokeAt || rawStreak.lastBrokenStreak.brokenAt || ''),
                     neededFreezes: Number(rawStreak.lastBrokenStreak.neededFreezes) || 0
                 }
                 : null;
@@ -7846,30 +8240,43 @@
             const rawUI = parsed.uiState && typeof parsed.uiState === 'object' ? parsed.uiState : {};
             const rawSettings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
 
+            const rawStudyDeck = typeof rawUI.studyDeckId === 'string' ? rawUI.studyDeckId.trim() : '';
+            const mappedStudyDeck = deckIdMap.get(rawStudyDeck) || (decksById.has(rawStudyDeck) ? rawStudyDeck : '');
+            const studyBlkMap = blockIdMaps.get(mappedStudyDeck);
+            const rawStudyBlk = typeof rawUI.studyBlockId === 'string' ? rawUI.studyBlockId.trim() : 'all';
+            const mappedStudyBlk = rawStudyBlk === 'all' ? 'all' : ((studyBlkMap && studyBlkMap.get(rawStudyBlk)) || 'all');
+
+            const rawEdDeck = typeof rawUI.editorDeckId === 'string' ? rawUI.editorDeckId.trim() : '';
+            const mappedEdDeck = deckIdMap.get(rawEdDeck) || (decksById.has(rawEdDeck) ? rawEdDeck : '');
+            const edBlkMap = blockIdMaps.get(mappedEdDeck);
+            const rawEdBlk = typeof rawUI.editorBlockId === 'string' ? rawUI.editorBlockId.trim() : 'all';
+            const mappedEdBlk = rawEdBlk === 'all' ? 'all' : ((edBlkMap && edBlkMap.get(rawEdBlk)) || 'all');
+
             return {
                 data: { decks: sanitizedDecks, cards: sanitizedCards },
                 uiState: {
-                    activeTab: typeof rawUI.activeTab === 'string' ? rawUI.activeTab : 'decks',
-                    studyDeckId: typeof rawUI.studyDeckId === 'string' ? rawUI.studyDeckId : '',
-                    studyBlockId: typeof rawUI.studyBlockId === 'string' ? rawUI.studyBlockId : 'all',
+                    activeTab: (typeof rawUI.activeTab === 'string' && TAB_ORDER.includes(rawUI.activeTab)) ? rawUI.activeTab : 'decks',
+                    studyDeckId: mappedStudyDeck,
+                    studyBlockId: mappedStudyBlk,
                     studyOnlyHard: Boolean(rawUI.studyOnlyHard),
                     studySwapQA: Boolean(rawUI.studySwapQA),
                     studyIndex: Math.max(0, Math.floor(Number(rawUI.studyIndex) || 0)),
-                    editorDeckId: typeof rawUI.editorDeckId === 'string' ? rawUI.editorDeckId : '',
-                    editorBlockId: typeof rawUI.editorBlockId === 'string' ? rawUI.editorBlockId : 'all'
+                    editorDeckId: mappedEdDeck,
+                    editorBlockId: mappedEdBlk
                 },
                 streak: {
                     activeDays,
                     frozenDays,
                     freezeCount: Number.isFinite(freezeCountRaw)
                         ? Math.max(0, Math.min(MAX_STREAK_FREEZES, Math.floor(freezeCountRaw)))
-                        : 2,
+                        : 0,
                     awardedMilestones: Number.isFinite(awardedRaw)
                         ? Math.max(0, Math.floor(awardedRaw))
                         : Math.floor(activeDays.length / STREAK_FREEZE_STEP_DAYS),
                     lastBrokenStreak: lastBroken,
                     dailyProgressDate,
                     dailyCardIds,
+                    dailyGoal: sanitizeDailyStreakGoal(rawStreak.dailyGoal),
                     maxSeenUtcMs: Number.isFinite(maxSeenRaw) && maxSeenRaw > 0 ? Math.floor(maxSeenRaw) : Date.now()
                 },
                 streakReminder: {
@@ -7886,7 +8293,7 @@
                     palette: rawSettings.palette && PALETTE_THEME_COLORS[rawSettings.palette] ? rawSettings.palette : null,
                     lang: (rawSettings.lang === 'ru' || rawSettings.lang === 'en') ? rawSettings.lang : null,
                     aiMode: (rawSettings.aiMode === 'api' || rawSettings.aiMode === 'chat') ? rawSettings.aiMode : null,
-                    selectedModel: typeof rawSettings.selectedModel === 'string' ? rawSettings.selectedModel : null,
+                    selectedModel: (typeof rawSettings.selectedModel === 'string' && GEMINI_MODEL_LABELS[rawSettings.selectedModel]) ? rawSettings.selectedModel : null,
                     autoFallback: typeof rawSettings.autoFallback === 'boolean' ? rawSettings.autoFallback : null,
                     onboardingSeen: Boolean(rawSettings.onboardingSeen) || sanitizedDecks.length > 0
                 }
@@ -7974,6 +8381,11 @@
         }
 
         async function processBackupFile(file) {
+            if (!file) return;
+            if (typeof file.size === 'number' && file.size > MAX_SHARE_FILE_BYTES) {
+                showToast(t('share.fileTooLargeToast'));
+                return;
+            }
             try {
                 const rawText = typeof file.text === 'function'
                     ? await file.text()
@@ -8313,45 +8725,143 @@
             idea: 'feedback.subjIdea',
             bug: 'feedback.subjBug',
             question: 'feedback.subjQuestion',
-            review: 'feedback.subjReview'
+            review: 'feedback.subjReview',
+            complaint: 'feedback.subjComplaint'
         };
+        let selectedFeedbackChannel = 'email';
         let selectedFeedbackTopic = 'idea';
+        let currentFeedbackRefId = '';
+        let isSubmittingAnonymousFeedback = false;
+
+        function isAnonymousFeedbackChannel(channel = selectedFeedbackChannel) {
+            return channel === 'anon';
+        }
+
+        function generateFeedbackRefId() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+            return `SC-${y}${m}${d}-${rand}`;
+        }
+
+        function renderFeedbackTopicButtons() {
+            document.querySelectorAll('.feedback-topic-btn').forEach(btn => {
+                const isComplaint = btn.getAttribute('data-topic') === 'complaint';
+                const isSelected = btn.getAttribute('data-topic') === selectedFeedbackTopic;
+                const extra = isComplaint ? ' w-full mt-2' : '';
+                const hiddenCls = (isComplaint && isAnonymousFeedbackChannel()) ? 'hidden ' : 'flex ';
+                if (isSelected) {
+                    btn.className = `${hiddenCls}feedback-topic-btn${extra} py-2 px-3 rounded-xl text-xs font-semibold text-left transition-colors items-center gap-2 sc-btn-tint`;
+                } else {
+                    btn.className = `${hiddenCls}feedback-topic-btn${extra} py-2 px-3 rounded-xl text-xs font-semibold text-left transition-colors items-center gap-2 sc-surface-2 sc-text-muted`;
+                }
+            });
+        }
+
+        function updateFeedbackModeUI() {
+            const isAnon = isAnonymousFeedbackChannel();
+
+            const tabAnon = document.getElementById('feedback-tab-anon');
+            const tabEmail = document.getElementById('feedback-tab-email');
+            const activeTabCls = 'py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 sc-nav-tab-active';
+            const idleTabCls = 'py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 sc-nav-tab';
+            if (tabAnon) {
+                tabAnon.className = isAnon ? activeTabCls : idleTabCls;
+                tabAnon.setAttribute('aria-selected', isAnon ? 'true' : 'false');
+            }
+            if (tabEmail) {
+                tabEmail.className = !isAnon ? activeTabCls : idleTabCls;
+                tabEmail.setAttribute('aria-selected', !isAnon ? 'true' : 'false');
+            }
+
+            const introEl = document.getElementById('feedback-intro-box');
+            if (introEl) introEl.textContent = t(isAnon ? 'feedback.introAnon' : 'feedback.introEmail');
+
+            const topicLabelEl = document.getElementById('feedback-topic-label');
+            if (topicLabelEl) topicLabelEl.textContent = t(isAnon ? 'feedback.topicLabelAnon' : 'feedback.topicLabelEmail');
+
+            const msgInput = document.getElementById('feedback-message-input');
+            if (msgInput) {
+                msgInput.setAttribute('placeholder', t(isAnon ? 'feedback.messagePlaceholderAnon' : 'feedback.messagePlaceholderEmail'));
+            }
+
+            const emailBox = document.getElementById('feedback-email-box');
+            if (emailBox) emailBox.classList.toggle('hidden', isAnon);
+
+            const mailtoBtn = document.getElementById('feedback-action-btn');
+            if (mailtoBtn) {
+                mailtoBtn.classList.toggle('hidden', isAnon);
+                mailtoBtn.classList.toggle('inline-flex', !isAnon);
+            }
+
+            const anonBtn = document.getElementById('feedback-anon-send-btn');
+            const anonLabel = document.getElementById('feedback-anon-send-label');
+            if (anonBtn) {
+                anonBtn.classList.toggle('hidden', !isAnon);
+                anonBtn.classList.toggle('inline-flex', isAnon);
+                anonBtn.disabled = isSubmittingAnonymousFeedback;
+                anonBtn.classList.toggle('opacity-50', isSubmittingAnonymousFeedback);
+                anonBtn.classList.toggle('cursor-not-allowed', isSubmittingAnonymousFeedback);
+            }
+            if (anonLabel) {
+                anonLabel.textContent = t(isSubmittingAnonymousFeedback ? 'feedback.sendingAnonBtn' : 'feedback.sendAnonBtn');
+            }
+
+            renderFeedbackTopicButtons();
+        }
+
+        function switchFeedbackChannel(channel) {
+            selectedFeedbackChannel = channel === 'email' ? 'email' : 'anon';
+            if (isAnonymousFeedbackChannel() && selectedFeedbackTopic === 'complaint') {
+                selectedFeedbackTopic = 'idea';
+            }
+            updateFeedbackModeUI();
+            updateFeedbackMailto();
+        }
 
         function openFeedbackModal() {
-            selectFeedbackTopic(selectedFeedbackTopic);
-            updateFeedbackMailto();
+            currentFeedbackRefId = generateFeedbackRefId();
+            switchFeedbackChannel('email');
             document.getElementById('modal-feedback').classList.remove('hidden');
         }
 
         function selectFeedbackTopic(topic) {
-            selectedFeedbackTopic = FEEDBACK_TOPIC_KEYS[topic] ? topic : 'idea';
-            document.querySelectorAll('.feedback-topic-btn').forEach(btn => {
-                const isSelected = btn.getAttribute('data-topic') === selectedFeedbackTopic;
-                if (isSelected) {
-                    btn.className = "feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left transition-colors flex items-center gap-2 sc-btn-tint";
-                } else {
-                    btn.className = "feedback-topic-btn py-2 px-3 rounded-xl text-xs font-semibold text-left transition-colors flex items-center gap-2 sc-surface-2 sc-text-muted";
-                }
-            });
+            if (isAnonymousFeedbackChannel() && topic === 'complaint') {
+                selectedFeedbackTopic = 'idea';
+            } else {
+                selectedFeedbackTopic = FEEDBACK_TOPIC_KEYS[topic] ? topic : 'idea';
+            }
+            updateFeedbackModeUI();
             updateFeedbackMailto();
         }
 
-        function buildFeedbackMailtoUrl() {
+        function buildFeedbackPayload() {
             const msg = (document.getElementById('feedback-message-input')?.value || '').trim();
             const topicLabel = t(FEEDBACK_TOPIC_KEYS[selectedFeedbackTopic] || 'feedback.subjIdea');
-            const subject = `[${t('brandName')} v${APP_VERSION}] ${topicLabel}`;
+            const refId = currentFeedbackRefId || generateFeedbackRefId();
+            currentFeedbackRefId = refId;
+            const subject = `[${t('brandName')} v${APP_VERSION}] ${topicLabel} (${refId})`;
+            const nowStr = new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ru-RU');
             const bodyParts = [];
             if (msg) {
                 bodyParts.push(msg);
-            } else {
-                bodyParts.push(t('feedback.greeting'));
             }
             bodyParts.push("");
             bodyParts.push("---");
+            bodyParts.push(t('feedback.mailRef', { ref: refId }));
+            bodyParts.push(t('feedback.mailDate', { date: nowStr }));
             bodyParts.push(t('feedback.mailVersion', { version: APP_VERSION }));
-            bodyParts.push(t('feedback.mailCounts', { decks: appData.decks.length, cards: appData.cards.length }));
+            if (!isAnonymousFeedbackChannel()) {
+                bodyParts.push(t('feedback.mailCounts', { decks: appData.decks.length, cards: appData.cards.length }));
+            }
 
-            const body = bodyParts.join("\n");
+            return { msg, refId, subject, body: bodyParts.join("\n") };
+        }
+
+        function buildFeedbackMailtoUrl() {
+            const { subject, body } = buildFeedbackPayload();
             return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
         }
 
@@ -8362,21 +8872,92 @@
             }
         }
 
-        function handleFeedbackActionClick() {
+        function handleFeedbackActionClick(event) {
+            const { msg } = buildFeedbackPayload();
+            if (!msg) {
+                if (event) event.preventDefault();
+                showToast(t('feedback.enterMessageToast'));
+                document.getElementById('feedback-message-input')?.focus();
+                return false;
+            }
             updateFeedbackMailto();
             showToast(t('feedback.openingToast', { email: FEEDBACK_EMAIL }));
             setTimeout(() => closeModal('modal-feedback'), 300);
             return true;
         }
 
-        function copyFeedbackEmail() {
-            const finishSuccess = () => showToast(t('feedback.emailCopiedToast', { email: FEEDBACK_EMAIL }));
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(FEEDBACK_EMAIL).then(finishSuccess).catch(() => {
-                    fallbackCopyText(FEEDBACK_EMAIL, finishSuccess);
+        async function submitAnonymousFeedback() {
+            if (isSubmittingAnonymousFeedback) return;
+            if (!isAnonymousFeedbackChannel() || selectedFeedbackTopic === 'complaint') {
+                switchFeedbackChannel('email');
+                return;
+            }
+            const { msg, refId } = buildFeedbackPayload();
+            if (!msg) {
+                showToast(t('feedback.enterMessageToast'));
+                document.getElementById('feedback-message-input')?.focus();
+                return;
+            }
+            if (msg.length < 3) {
+                showToast(t('feedback.anonTooShortToast'));
+                document.getElementById('feedback-message-input')?.focus();
+                return;
+            }
+
+            const workerUrl = getPushWorkerUrl();
+            if ((typeof navigator !== 'undefined' && navigator.onLine === false) || !workerUrl) {
+                switchFeedbackChannel('email');
+                showToast(t('feedback.anonOfflineFallbackToast'));
+                return;
+            }
+
+            isSubmittingAnonymousFeedback = true;
+            updateFeedbackModeUI();
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+
+            try {
+                const resp = await fetch(`${workerUrl}/feedback`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        topic: selectedFeedbackTopic,
+                        message: msg,
+                        appVersion: APP_VERSION,
+                        lang: currentLang,
+                        refId
+                    }),
+                    signal: controller ? controller.signal : undefined
                 });
-            } else {
-                fallbackCopyText(FEEDBACK_EMAIL, finishSuccess);
+                const resData = await resp.json().catch(() => ({}));
+
+                if (resp.ok && resData && resData.ok) {
+                    const msgInput = document.getElementById('feedback-message-input');
+                    if (msgInput) msgInput.value = '';
+                    showToast(t('feedback.anonSentToast', { ref: resData.refId || refId }));
+                    closeModal('modal-feedback');
+                    return;
+                }
+
+                if (resp.status === 429) {
+                    showToast(t('feedback.anonRateLimitToast'));
+                    return;
+                }
+
+                if (resp.status === 400) {
+                    showToast(t('feedback.anonTooShortToast'));
+                    return;
+                }
+
+                switchFeedbackChannel('email');
+                showToast(t('feedback.anonUnavailableFallbackToast'));
+            } catch (e) {
+                switchFeedbackChannel('email');
+                showToast(t('feedback.anonUnavailableFallbackToast'));
+            } finally {
+                if (timeoutId) clearTimeout(timeoutId);
+                isSubmittingAnonymousFeedback = false;
+                updateFeedbackModeUI();
             }
         }
 
@@ -8399,20 +8980,31 @@
         // ==================== ОГОНЁК АКТИВНОСТИ, ЗАМОРОЗКИ И УВЕДОМЛЕНИЯ ====================
         const MAX_STREAK_FREEZES = 3;
         const STREAK_FREEZE_STEP_DAYS = 7;
-        const DAILY_STREAK_GOAL = 10;
+        const DEFAULT_DAILY_STREAK_GOAL = 10;
+        const STREAK_DAILY_GOAL_OPTIONS = [5, 10, 15, 20, 30, 50];
         const CLOCK_ROLLBACK_TOLERANCE_MS = 60 * 60 * 1000;
         const CLOCK_SYNC_MIN_INTERVAL_MS = 60 * 1000;
 
         let streakData = {
             activeDays: [],
             frozenDays: [],
-            freezeCount: 2,
+            freezeCount: 0,
             awardedMilestones: 0,
             lastBrokenStreak: null,
             dailyProgressDate: '',
             dailyCardIds: [],
+            dailyGoal: DEFAULT_DAILY_STREAK_GOAL,
             maxSeenUtcMs: 0
         };
+
+        function sanitizeDailyStreakGoal(val) {
+            const num = Number(val);
+            return STREAK_DAILY_GOAL_OPTIONS.includes(num) ? num : DEFAULT_DAILY_STREAK_GOAL;
+        }
+
+        function getDailyStreakGoal() {
+            return sanitizeDailyStreakGoal(streakData && streakData.dailyGoal);
+        }
         let streakReminderPrefs = {
             enabled: true,
             remindHour: 19,
@@ -8550,7 +9142,7 @@
                             : [];
                         const freezeCount = typeof parsed.freezeCount === 'number' && !Number.isNaN(parsed.freezeCount)
                             ? Math.max(0, Math.min(MAX_STREAK_FREEZES, Math.floor(parsed.freezeCount)))
-                            : 2;
+                            : 0;
                         const awardedMilestones = typeof parsed.awardedMilestones === 'number' && !Number.isNaN(parsed.awardedMilestones)
                             ? Math.max(0, Math.floor(parsed.awardedMilestones))
                             : Math.floor(activeSet.size / STREAK_FREEZE_STEP_DAYS);
@@ -8574,6 +9166,7 @@
                             lastBrokenStreak,
                             dailyProgressDate,
                             dailyCardIds,
+                            dailyGoal: sanitizeDailyStreakGoal(parsed.dailyGoal),
                             maxSeenUtcMs
                         };
                         pruneFutureForgedStreakData(todayKey);
@@ -8585,11 +9178,12 @@
             streakData = {
                 activeDays: [],
                 frozenDays: [],
-                freezeCount: 2,
+                freezeCount: 0,
                 awardedMilestones: 0,
                 lastBrokenStreak: null,
                 dailyProgressDate: '',
                 dailyCardIds: [],
+                dailyGoal: DEFAULT_DAILY_STREAK_GOAL,
                 maxSeenUtcMs: Date.now()
             };
         }
@@ -8601,6 +9195,7 @@
             streakData.activeDays = Array.from(activeSet).sort();
             streakData.frozenDays = Array.from(new Set((streakData.frozenDays || []).filter(d => !activeSet.has(d)))).sort();
             streakData.freezeCount = Math.max(0, Math.min(MAX_STREAK_FREEZES, Math.floor(Number(streakData.freezeCount) || 0)));
+            streakData.dailyGoal = getDailyStreakGoal();
             streakData.maxSeenUtcMs = Math.max(0, Math.floor(Number(streakData.maxSeenUtcMs) || 0));
             if (streakData.dailyProgressDate !== todayKey) {
                 streakData.dailyProgressDate = '';
@@ -8839,24 +9434,25 @@
         }
 
         function computeDailyStreakProgress() {
+            const goal = getDailyStreakGoal();
             const dailySet = getTodayStudiedCardSet();
             const totalDone = dailySet.size;
             const scopeCards = getStreakScopeCards();
-            const globalRatio = Math.min(1, totalDone / DAILY_STREAK_GOAL);
+            const globalRatio = Math.min(1, totalDone / goal);
 
-            if (scopeCards.length > 0 && scopeCards.length < DAILY_STREAK_GOAL) {
+            if (scopeCards.length > 0 && scopeCards.length < goal) {
                 const scopeTarget = scopeCards.length;
                 let scopeDone = 0;
                 for (let i = 0; i < scopeCards.length; i++) {
                     if (dailySet.has(scopeCards[i].id)) scopeDone++;
                 }
                 const scopeRatio = Math.min(1, scopeDone / scopeTarget);
-                const isGoalMet = totalDone >= DAILY_STREAK_GOAL || scopeDone >= scopeTarget;
+                const isGoalMet = totalDone >= goal || scopeDone >= scopeTarget;
 
                 if (globalRatio > scopeRatio && !isGoalMet) {
                     return {
-                        done: Math.min(DAILY_STREAK_GOAL, totalDone),
-                        target: DAILY_STREAK_GOAL,
+                        done: Math.min(goal, totalDone),
+                        target: goal,
                         ratio: globalRatio,
                         totalDone,
                         isGoalMet: false
@@ -8872,12 +9468,28 @@
             }
 
             return {
-                done: Math.min(DAILY_STREAK_GOAL, totalDone),
-                target: DAILY_STREAK_GOAL,
+                done: Math.min(goal, totalDone),
+                target: goal,
                 ratio: globalRatio,
                 totalDone,
-                isGoalMet: totalDone >= DAILY_STREAK_GOAL
+                isGoalMet: totalDone >= goal
             };
+        }
+
+        function changeStreakDailyGoal(val) {
+            const nextGoal = sanitizeDailyStreakGoal(val);
+            if (getDailyStreakGoal() === nextGoal) return;
+            streakData.dailyGoal = nextGoal;
+            saveStreakToStorage();
+            const stats = computeStreakStats();
+            const dailyProg = computeDailyStreakProgress();
+            if (!stats.isLitToday && dailyProg.isGoalMet) {
+                recordStudyActivity(null);
+            } else {
+                updateStreakUI(false);
+            }
+            syncPushSubscriptionState();
+            showToast(t('streak.dailyGoalUpdatedToast', { target: nextGoal }));
         }
 
         function updateHeaderStreakProgressRing(ratio, isLitToday) {
@@ -9413,6 +10025,7 @@
                 lang: currentLang,
                 remindHour: streakReminderPrefs.remindHour,
                 remindMinute: streakReminderPrefs.remindMinute,
+                dailyGoal: getDailyStreakGoal(),
                 tzOffsetMin: new Date().getTimezoneOffset(),
                 currentStreak: stats.currentStreak,
                 lastActiveDate: stats.isLitToday ? stats.todayKey : ''
@@ -9760,6 +10373,11 @@
                 if (goStudyBtn) goStudyBtn.classList.remove('hidden');
             }
 
+            const goalSelect = document.getElementById('streak-daily-goal-select');
+            if (goalSelect) {
+                goalSelect.value = String(getDailyStreakGoal());
+            }
+
             if (dailyTextEl && dailyBarEl) {
                 const displayDone = stats.isLitToday ? Math.max(dailyProg.done, dailyProg.target) : dailyProg.done;
                 const displayPct = stats.isLitToday ? 100 : Math.round(dailyProg.ratio * 100);
@@ -9950,8 +10568,23 @@
 
         function syncAIOfflineOverlay() {
             const isOffline = isAppOffline();
+            const hasCards = Array.isArray(appData?.cards) && appData.cards.length > 0;
             const overlay = document.getElementById('ai-offline-overlay');
             const content = document.getElementById('ai-tab-content');
+            const hintEl = document.getElementById('ai-offline-hint');
+            const studyBtn = document.getElementById('ai-offline-study-btn');
+            const editorBtn = document.getElementById('ai-offline-editor-btn');
+            if (hintEl) {
+                hintEl.textContent = t(hasCards ? 'ai.offlineHint' : 'ai.offlineHintEmpty');
+            }
+            if (studyBtn) {
+                studyBtn.classList.toggle('hidden', !hasCards);
+            }
+            if (editorBtn) {
+                editorBtn.className = hasCards
+                    ? 'flex-1 py-2.5 px-3 rounded-xl sc-btn-secondary text-xs font-semibold transition-colors'
+                    : 'flex-1 py-2.5 px-3 rounded-xl sc-btn-primary text-xs font-semibold transition-colors';
+            }
             if (overlay) {
                 overlay.classList.toggle('hidden', !isOffline);
             }

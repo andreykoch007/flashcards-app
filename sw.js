@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-cards-cache-v1.5.0-r2';
+const CACHE_NAME = 'smart-cards-cache-v1.5.1-r2';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
@@ -11,6 +11,22 @@ const CORE_ASSETS = [
 
 function resolveScopeUrl(relativePath) {
     return new URL(relativePath, self.registration.scope).href;
+}
+
+function resolveSafeSameOriginUrl(rawUrl) {
+    const fallbackUrl = resolveScopeUrl('./');
+    try {
+        const candidate = new URL(String(rawUrl || './'), self.registration.scope);
+        if (candidate.origin !== self.location.origin) {
+            return fallbackUrl;
+        }
+        if (!candidate.href.startsWith(self.registration.scope)) {
+            return fallbackUrl;
+        }
+        return candidate.href;
+    } catch (e) {
+        return fallbackUrl;
+    }
 }
 
 function isValidHtmlResponse(response) {
@@ -132,6 +148,7 @@ async function handleNavigationRequest(event) {
         })
         .catch(() => null);
 
+    // Если в кэше ещё ничего нет (самый первый запуск) — ждём сеть
     if (!cachedHtml) {
         const fresh = await networkUpdatePromise;
         if (fresh) return fresh;
@@ -141,6 +158,8 @@ async function handleNavigationRequest(event) {
         );
     }
 
+    // Если кэш уже есть: даём сети 1.5 сек (на медленном/висящем мобильном интернете не зависаем),
+    // а при офлайне networkUpdatePromise сразу вернёт null за пару миллисекунд -> отдаём кэш мгновенно!
     event.waitUntil(networkUpdatePromise);
 
     return new Promise((resolve) => {
@@ -213,7 +232,12 @@ self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
 
-    const url = new URL(request.url);
+    let url;
+    try {
+        url = new URL(request.url);
+    } catch (e) {
+        return;
+    }
     if (url.origin !== self.location.origin) return;
     if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/') || url.pathname.startsWith('/src/')) return;
 
@@ -250,16 +274,17 @@ self.addEventListener('push', (event) => {
         data = { body: event.data ? event.data.text() : '' };
     }
 
-    const title = data?.title || 'Умные карточки';
+    const title = String(data?.title || 'Умные карточки').slice(0, 120);
     const iconUrl = resolveScopeUrl('./icon.png');
+    const safeUrl = resolveSafeSameOriginUrl(data?.url);
     const options = {
-        body: data?.body || 'Пора повторить карточки и продлить огонёк!',
+        body: String(data?.body || 'Пора повторить карточки и продлить огонёк!').slice(0, 400),
         icon: iconUrl,
         badge: iconUrl,
-        tag: data?.tag || 'smart-cards-push',
+        tag: String(data?.tag || 'smart-cards-push').slice(0, 80),
         renotify: Boolean(data?.renotify),
         data: {
-            url: data?.url || './'
+            url: safeUrl
         }
     };
 
@@ -268,7 +293,10 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
-    const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || './';
+    const rawUrl = event.notification && event.notification.data && event.notification.data.url
+        ? event.notification.data.url
+        : './';
+    const targetUrl = resolveSafeSameOriginUrl(rawUrl);
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
             for (const client of clients) {
