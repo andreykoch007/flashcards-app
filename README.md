@@ -5,7 +5,7 @@
   <p>
     <a href="https://andreykoch007.github.io/flashcards-app/"><strong>Открыть приложение →</strong></a>
     &nbsp;·&nbsp;
-    <span>Версия 1.5.1</span>
+    <span>Версия 1.4.1</span>
   </p>
 </div>
 

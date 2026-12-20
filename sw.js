@@ -1,4 +1,6 @@
-const CACHE_NAME = 'smart-cards-cache-v1.5.1-r2';
+const CACHE_NAME = 'smart-cards-cache-v1.6.0-ny1';
+const SHARE_INBOX_CACHE = 'sc-share-inbox';
+const SHARE_PAYLOAD_PATH = './__shared-payload__';
 const NETWORK_TIMEOUT_MS = 1500;
 
 const CORE_ASSETS = [
@@ -6,6 +8,9 @@ const CORE_ASSETS = [
     './index.html',
     './manifest.json',
     './icon.png',
+    './icon-192.png',
+    './icon-maskable.png',
+    './apple-touch-icon.png',
     './privacy-policy.pdf'
 ];
 
@@ -228,10 +233,55 @@ async function handleDocumentAssetRequest(event) {
     return Response.error();
 }
 
+function isShareTargetPostUrl(url) {
+    try {
+        const expected = new URL('./share-import', self.registration.scope);
+        return url.origin === expected.origin && url.pathname.replace(/\/+$/, '') === expected.pathname.replace(/\/+$/, '');
+    } catch (e) {
+        return false;
+    }
+}
+
+async function handleShareTargetPost(event) {
+    const redirectUrl = resolveScopeUrl('./index.html?share_import=1');
+    try {
+        const formData = await event.request.formData();
+        const sharedFile = formData.get('file');
+        const cache = await caches.open(SHARE_INBOX_CACHE);
+        const payloadUrl = resolveScopeUrl(SHARE_PAYLOAD_PATH);
+
+        if (sharedFile && typeof sharedFile.arrayBuffer === 'function' && sharedFile.size > 0) {
+            const bytes = await sharedFile.arrayBuffer();
+            const safeName = String(sharedFile.name || 'shared-deck.txt').slice(0, 180);
+            await cache.put(payloadUrl, new Response(bytes, {
+                headers: {
+                    'Content-Type': sharedFile.type || 'application/octet-stream',
+                    'X-Share-Kind': 'file',
+                    'X-Share-Filename': encodeURIComponent(safeName)
+                }
+            }));
+        } else {
+            const text = String(formData.get('text') || '');
+            const title = String(formData.get('title') || '');
+            const sharedUrl = String(formData.get('url') || '');
+            await cache.put(payloadUrl, new Response(JSON.stringify({
+                kind: 'text',
+                title: title.slice(0, 180),
+                text: text.slice(0, 500000),
+                url: sharedUrl.slice(0, 1000)
+            }), {
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'X-Share-Kind': 'text'
+                }
+            }));
+        }
+    } catch (e) {}
+    return Response.redirect(redirectUrl, 303);
+}
+
 self.addEventListener('fetch', (event) => {
     const request = event.request;
-    if (request.method !== 'GET') return;
-
     let url;
     try {
         url = new URL(request.url);
@@ -239,6 +289,13 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (url.origin !== self.location.origin) return;
+
+    if (request.method === 'POST' && isShareTargetPostUrl(url)) {
+        event.respondWith(handleShareTargetPost(event));
+        return;
+    }
+
+    if (request.method !== 'GET') return;
     if (url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/') || url.pathname.startsWith('/src/')) return;
 
     const accept = request.headers.get('accept') || '';
@@ -253,6 +310,11 @@ self.addEventListener('fetch', (event) => {
 
     if (isNavigation) {
         event.respondWith(handleNavigationRequest(event));
+        return;
+    }
+
+    if (url.pathname.toLowerCase().endsWith('/version.json')) {
+        event.respondWith(fetch(request, { cache: 'no-store' }));
         return;
     }
 
@@ -275,7 +337,7 @@ self.addEventListener('push', (event) => {
     }
 
     const title = String(data?.title || 'Умные карточки').slice(0, 120);
-    const iconUrl = resolveScopeUrl('./icon.png');
+    const iconUrl = resolveScopeUrl('./icon.png?v=ny2');
     const safeUrl = resolveSafeSameOriginUrl(data?.url);
     const options = {
         body: String(data?.body || 'Пора повторить карточки и продлить огонёк!').slice(0, 400),
