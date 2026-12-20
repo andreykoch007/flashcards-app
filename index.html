@@ -2786,45 +2786,6 @@
         </div>
     </div>
 
-    <!-- ==================== МОДАЛЬНОЕ ОКНО: ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ (ANDROID) ==================== -->
-    <div id="modal-app-update" onclick="if (event.target === this) closeModal('modal-app-update')" class="fixed inset-0 z-[55] bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="sc-modal-panel w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="app-update-title">
-            <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img src="./icon.png?v=ny2" alt="" class="w-11 h-11 rounded-2xl shrink-0 border border-slate-200 dark:border-slate-700">
-                    <div class="min-w-0">
-                        <h3 id="app-update-title" class="text-base sm:text-lg font-bold leading-tight" data-i18n="update.titleApk">Вышло обновление приложения</h3>
-                        <p id="app-update-version" class="text-[11px] font-semibold sc-text-accent mt-0.5 truncate"></p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeModal('modal-app-update')" class="p-2 -mr-1 -mt-1 rounded-xl sc-text-muted hover:opacity-80 shrink-0" data-i18n-aria="common.close" aria-label="Закрыть">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <p id="app-update-notes" class="text-xs sm:text-sm leading-relaxed sc-text-muted"></p>
-
-            <div id="app-update-apk-note" class="hidden rounded-2xl sc-surface-2 px-3.5 py-2.5 text-xs leading-relaxed sc-text-muted flex items-start gap-2.5">
-                <svg class="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span data-i18n="update.apkKeepDataNote">Устанавливайте новый APK поверх старого — все колоды, фото и прогресс сохранятся.</span>
-            </div>
-
-            <div class="space-y-2 pt-1">
-                <button type="button" id="app-update-primary-btn" onclick="handleAppUpdatePrimaryAction()" class="w-full py-3 px-4 rounded-xl sc-btn-primary font-bold text-sm transition-colors flex items-center justify-center gap-2">
-                    <span id="app-update-primary-label" data-i18n="update.downloadApkBtn">Скачать APK</span>
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeModal('modal-app-update')" class="flex-1 py-2.5 px-3 rounded-xl sc-btn-secondary font-semibold text-xs sm:text-sm transition-colors" data-i18n="update.laterBtn">
-                        Позже
-                    </button>
-                    <button type="button" id="app-update-confirm-btn" onclick="confirmAndroidApkUpdated()" class="hidden flex-1 py-2.5 px-3 rounded-xl sc-surface-2 hover:opacity-85 font-semibold text-xs sm:text-sm sc-text-muted transition-opacity" data-i18n="update.alreadyUpdatedBtn">
-                        Уже обновил(а)
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- ==================== МОДАЛЬНОЕ ОКНО: ОФОРМЛЕНИЕ (ЯЗЫК, ТЕМА, РАСЦВЕТКА) ==================== -->
     <div id="modal-appearance" onclick="if (event.target === this) closeModal('modal-appearance')" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="sc-modal-panel w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 space-y-5 max-h-[92vh] overflow-y-auto">
@@ -3113,8 +3074,6 @@
         const STORAGE_KEY_PWA_DISMISS     = 'kids_smart_flashcards_pwa_dismiss_v1';
         const STORAGE_KEY_ONBOARDING      = 'kids_smart_flashcards_onboarding_v1';
         const STORAGE_KEY_STATS           = 'kids_smart_flashcards_stats_v1';
-        const STORAGE_KEY_APK_FLAG        = 'kids_smart_flashcards_is_apk_v1';
-        const STORAGE_KEY_APK_CONFIRMED_TAG = 'kids_smart_flashcards_apk_tag_v1';
         const STORAGE_KEY_SOUND           = 'kids_smart_flashcards_sound_v1';
 
         const MEDIA_DB_NAME       = 'sc_media_v1';
@@ -4861,7 +4820,6 @@
                 openOnboardingModal(0);
             }
             handleIncomingLaunchAndShare();
-            setTimeout(() => checkForAndroidAppUpdate(), 900);
             setTimeout(() => cleanupOrphanedMedia().catch(() => {}), 2500);
         }
 
@@ -12641,7 +12599,6 @@
                     .then((reg) => {
                         swRegistration = reg;
                         lastSwUpdateCheckAt = Date.now();
-                        watchServiceWorkerUpdate(reg);
                         syncPushSubscriptionState();
                     })
                     .catch(() => {});
@@ -12826,221 +12783,6 @@
                 const modal = document.getElementById('modal-pwa-ios');
                 if (modal) modal.classList.remove('hidden');
             }
-        }
-
-        // ==================== ПРОВЕРКА ОБНОВЛЕНИЙ НА ANDROID (ПРИ КАЖДОМ ВХОДЕ) ====================
-        const DEFAULT_ANDROID_APK_URL = 'https://github.com/andreykoch007/flashcards-app/releases/download/1.5.0/kartochki.apk';
-        let appUpdateModalState = {
-            mode: null, // 'apk' | 'web'
-            versionLabel: '',
-            title: '',
-            notes: '',
-            apkTag: '',
-            apkUrl: DEFAULT_ANDROID_APK_URL,
-            waitingWorker: null
-        };
-        let appUpdatePromptShownThisLoad = false;
-
-        function isAndroidDevice() {
-            const ua = navigator.userAgent || '';
-            return /android/i.test(ua) && !isIOSDevice();
-        }
-
-        function detectAndPersistAndroidAPKFlag() {
-            let detected = false;
-            try {
-                const ref = String(document.referrer || '');
-                if (ref.startsWith('android-app://')) detected = true;
-                const params = new URLSearchParams(window.location.search || '');
-                if (params.get('src') === 'apk') detected = true;
-                const apkParam = (params.get('apk') || '').trim();
-                if (apkParam) {
-                    detected = true;
-                    safeStorageSet(STORAGE_KEY_APK_CONFIRMED_TAG, apkParam.slice(0, 64));
-                }
-            } catch (e) {}
-            if (detected) {
-                safeStorageSet(STORAGE_KEY_APK_FLAG, '1');
-                return true;
-            }
-            return safeStorageGet(STORAGE_KEY_APK_FLAG) === '1';
-        }
-
-        function compareSemver(a, b) {
-            const pa = String(a || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
-            const pb = String(b || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
-            const len = Math.max(pa.length, pb.length, 3);
-            for (let i = 0; i < len; i++) {
-                const av = pa[i] || 0;
-                const bv = pb[i] || 0;
-                if (av > bv) return 1;
-                if (av < bv) return -1;
-            }
-            return 0;
-        }
-
-        function sanitizeApkDownloadUrl(rawUrl) {
-            const candidate = String(rawUrl || '').trim();
-            if (candidate.startsWith('https://github.com/andreykoch007/flashcards-app/releases/')) {
-                return candidate;
-            }
-            return DEFAULT_ANDROID_APK_URL;
-        }
-
-        function openAndroidUpdateModal(opts) {
-            if (appUpdatePromptShownThisLoad) return;
-            const onboardingEl = document.getElementById('modal-onboarding');
-            if (onboardingEl && !onboardingEl.classList.contains('hidden')) return;
-            const modal = document.getElementById('modal-app-update');
-            if (!modal) return;
-
-            const isApk = opts.mode === 'apk';
-            appUpdateModalState = {
-                mode: isApk ? 'apk' : 'web',
-                versionLabel: String(opts.versionLabel || '').trim(),
-                title: String(opts.title || '').trim(),
-                notes: String(opts.notes || '').trim(),
-                apkTag: String(opts.apkTag || '').trim(),
-                apkUrl: sanitizeApkDownloadUrl(opts.apkUrl),
-                waitingWorker: opts.waitingWorker || null
-            };
-
-            const titleEl = document.getElementById('app-update-title');
-            const versionEl = document.getElementById('app-update-version');
-            const notesEl = document.getElementById('app-update-notes');
-            const apkNoteEl = document.getElementById('app-update-apk-note');
-            const primaryLabelEl = document.getElementById('app-update-primary-label');
-            const confirmBtnEl = document.getElementById('app-update-confirm-btn');
-
-            if (titleEl) titleEl.textContent = appUpdateModalState.title || t(isApk ? 'update.titleApk' : 'update.titleWeb');
-            if (versionEl) {
-                versionEl.textContent = appUpdateModalState.versionLabel;
-                versionEl.classList.toggle('hidden', !appUpdateModalState.versionLabel);
-            }
-            if (notesEl) notesEl.textContent = appUpdateModalState.notes || t(isApk ? 'update.descApk' : 'update.descWeb');
-            if (apkNoteEl) apkNoteEl.classList.toggle('hidden', !isApk);
-            if (primaryLabelEl) primaryLabelEl.textContent = t(isApk ? 'update.downloadApkBtn' : 'update.reloadWebBtn');
-            if (confirmBtnEl) confirmBtnEl.classList.toggle('hidden', !isApk);
-
-            appUpdatePromptShownThisLoad = true;
-            modal.classList.remove('hidden');
-        }
-
-        function watchServiceWorkerUpdate(reg) {
-            if (!reg || !isAndroidDevice() || detectAndPersistAndroidAPKFlag()) return;
-            const onWaiting = (worker) => {
-                if (!worker) return;
-                openAndroidUpdateModal({
-                    mode: 'web',
-                    versionLabel: '',
-                    title: t('update.titleWeb'),
-                    notes: t('update.descWeb'),
-                    waitingWorker: worker
-                });
-            };
-            if (reg.waiting && navigator.serviceWorker.controller) {
-                onWaiting(reg.waiting);
-            }
-            reg.addEventListener('updatefound', () => {
-                const installing = reg.installing;
-                if (!installing) return;
-                installing.addEventListener('statechange', () => {
-                    if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-                        onWaiting(installing);
-                    }
-                });
-            });
-        }
-
-        async function checkForAndroidAppUpdate() {
-            const isApk = detectAndPersistAndroidAPKFlag();
-            if (!isAndroidDevice()) return;
-            if (!navigator.onLine) return;
-
-            try {
-                const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const info = await res.json();
-                if (!info || typeof info !== 'object') return;
-
-                const isEn = currentLang === 'en';
-                const remoteVersion = String(info.version || '').trim();
-                const remoteApkTag = String(info.apkTag || '').trim();
-                const remoteTitle = String((isEn ? info.titleEn : info.titleRu) || '').trim();
-                const remoteNotes = String((isEn ? info.notesEn : info.notesRu) || '').trim();
-
-                if (isApk) {
-                    const confirmedTag = safeStorageGet(STORAGE_KEY_APK_CONFIRMED_TAG) || '';
-                    if (remoteApkTag && remoteApkTag !== confirmedTag) {
-                        openAndroidUpdateModal({
-                            mode: 'apk',
-                            versionLabel: remoteVersion ? `v${remoteVersion}` : remoteApkTag,
-                            title: remoteTitle || t('update.titleApk'),
-                            notes: remoteNotes || t('update.descApk'),
-                            apkTag: remoteApkTag,
-                            apkUrl: info.apkUrl
-                        });
-                    }
-                    return;
-                }
-
-                if (remoteVersion && compareSemver(remoteVersion, APP_VERSION) > 0) {
-                    openAndroidUpdateModal({
-                        mode: 'web',
-                        versionLabel: `v${remoteVersion}`,
-                        title: remoteTitle || t('update.titleWeb'),
-                        notes: remoteNotes || t('update.descWeb'),
-                        waitingWorker: swRegistration && swRegistration.waiting ? swRegistration.waiting : null
-                    });
-                }
-            } catch (e) {}
-        }
-
-        function handleAppUpdatePrimaryAction() {
-            if (appUpdateModalState.mode === 'apk') {
-                const url = sanitizeApkDownloadUrl(appUpdateModalState.apkUrl);
-                const a = document.createElement('a');
-                a.href = url;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                return;
-            }
-
-            closeModal('modal-app-update');
-            const waiting = appUpdateModalState.waitingWorker || (swRegistration && swRegistration.waiting);
-            if (waiting && 'serviceWorker' in navigator) {
-                let reloaded = false;
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    if (reloaded) return;
-                    reloaded = true;
-                    window.location.reload();
-                }, { once: true });
-                try {
-                    waiting.postMessage({ type: 'SKIP_WAITING' });
-                } catch (e) {}
-                setTimeout(() => {
-                    if (!reloaded) window.location.reload();
-                }, 1200);
-                return;
-            }
-            if (window.caches && caches.keys) {
-                caches.keys()
-                    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('smart-cards-')).map((k) => caches.delete(k))))
-                    .finally(() => window.location.reload());
-                return;
-            }
-            window.location.reload();
-        }
-
-        function confirmAndroidApkUpdated() {
-            if (appUpdateModalState.apkTag) {
-                safeStorageSet(STORAGE_KEY_APK_CONFIRMED_TAG, appUpdateModalState.apkTag);
-            }
-            closeModal('modal-app-update');
-            showToast(t('update.confirmedToast'));
         }
 
         // ==================== ФОТО В КАРТОЧКАХ (INDEXEDDB sc_media_v1) ====================

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-cards-cache-v1.6.0-ny1';
+const CACHE_NAME = 'smart-cards-cache-v1.6.0-ny2';
 const SHARE_INBOX_CACHE = 'sc-share-inbox';
 const SHARE_PAYLOAD_PATH = './__shared-payload__';
 const NETWORK_TIMEOUT_MS = 1500;
